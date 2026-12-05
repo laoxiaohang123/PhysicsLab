@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>科比直升机平抛投篮 · PhysicsLab</title>
+  <style>
+    :root {
+      --bg-deep: #090d1a;
+      --bg-panel: #111827;
+      --bg-subtle: #1e293b;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --purple: #552583;
+      --purple-dark: #3b195e;
+      --gold: #fdb927;
+      --gold-soft: rgba(253, 185, 39, 0.16);
+      --emerald: #34d399;
+      --sky: #38bdf8;
+      --rose: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-family: "Consolas", "Cascadia Mono", "SFMono-Regular", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 一屏整页纵向布局 */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 合并后的单顶栏 */
+    .top-bar {
+      min-height: 54px;
+      background: linear-gradient(135deg, #552583 0%, #3b195e 58%, #1e1b4b 100%);
+      border-bottom: 2px solid rgba(253, 185, 39, 0.35);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: nowrap;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .jersey-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--gold);
+      color: #2e1065;
+      border: 2px solid #2e1065;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    /* 顶栏中部：模式切换 + 紧凑进度/状态 */
+    .top-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(9, 13, 26, 0.55);
+      border: 1.5px solid rgba(253, 185, 39, 0.3);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #e9d5ff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-btn.active {
+      background: var(--gold);
+      color: #2e1065;
+    }
+
+    .bar-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .level-pills {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .pill-btn {
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.65);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      background: rgba(51, 65, 85, 0.85);
+    }
+
+    .pill-btn.current {
+      background: var(--gold);
+      color: #2e1065;
+      border-color: #fde047;
+    }
+
+    .pill-btn.cleared {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    .star-counter {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(9, 13, 26, 0.55);
+      border: 1px solid rgba(253, 185, 39, 0.35);
+      padding: 4px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .diff-group {
+      display: inline-flex;
+      background: rgba(9, 13, 26, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .diff-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .diff-btn.active-easy { background: #10b981; color: #052e16; }
+    .diff-btn.active-medium { background: var(--gold); color: #2e1065; }
+    .diff-btn.active-hard { background: #f43f5e; color: #ffffff; }
+
+    .timed-stat {
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(9, 13, 26, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 4px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .timed-stat.urgent {
+      background: rgba(225, 29, 72, 0.35);
+      border-color: #fb7185;
+      color: #fecdd3;
+    }
+
+    .util-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .btn-util {
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.65);
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-util:hover {
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .btn-gold-sm {
+      border: none;
+      background: var(--gold);
+      color: #2e1065;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-gold-sm:hover {
+      background: #fde047;
+    }
+
+    /* 主画布舞台（弹性撑满屏幕中间） */
+    .stage-wrap {
+      flex: 1;
+      min-height: 220px;
+      position: relative;
+      background: #0c1938;
+      overflow: hidden;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* 左上角极简任务浮层 */
+    .stage-quest-pill {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      max-width: min(62vw, 660px);
+      background: rgba(9, 13, 26, 0.82);
+      backdrop-filter: blur(4px);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 6px 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .q-badge {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, 0.32);
+      color: #ddd6fe;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+    }
+
+    .task-badge {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .task-badge.hoop { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+    .task-badge.vel { background: rgba(253, 185, 39, 0.22); color: #fde047; border: 1px solid rgba(253, 185, 39, 0.45); }
+    .task-badge.height { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+
+    .q-desc {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    /* 右上角极简遥测 */
+    .stage-telemetry {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: rgba(9, 13, 26, 0.82);
+      backdrop-filter: blur(4px);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      pointer-events: none;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* 底部浮动结果反馈条（不占文档流高度，永不导致跳动滚屏） */
+    .feedback-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      max-width: min(92vw, 760px);
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 1.5px solid;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .feedback-toast.success {
+      background: rgba(6, 78, 59, 0.92);
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+
+    .feedback-toast.fail {
+      background: rgba(136, 19, 55, 0.92);
+      border-color: #fb7185;
+      color: #fff1f2;
+    }
+
+    .feedback-main {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .feedback-sub {
+      font-size: 12.5px;
+      opacity: 0.92;
+    }
+
+    /* 统一底栏控制坞（只展示固定条件芯片 + 当前唯一可调参数 + 发射控制） */
+    .bottom-dock {
+      min-height: 78px;
+      background: var(--bg-panel);
+      border-top: 2px solid var(--border);
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 16px;
+      z-index: 15;
+    }
+
+    .fixed-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fixed-chip {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      display: flex;
+      flex-direction: column;
+      min-width: 112px;
+    }
+
+    .chip-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .chip-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: #f8fafc;
+      margin-top: 1px;
+    }
+
+    /* 当前可调唯一参数高亮控制区 */
+    .active-control-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 0 18px rgba(253, 185, 39, 0.14);
+      min-width: 0;
+    }
+
+    .active-control-card.mode-hoop { border-color: var(--emerald); box-shadow: 0 0 16px rgba(52, 211, 153, 0.15); }
+    .active-control-card.mode-vel { border-color: var(--gold); box-shadow: 0 0 16px rgba(253, 185, 39, 0.15); }
+    .active-control-card.mode-height { border-color: var(--sky); box-shadow: 0 0 16px rgba(56, 189, 248, 0.15); }
+
+    .active-label-group {
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .active-param-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .num-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #inputActiveVal {
+      width: 78px;
+      padding: 5px 7px;
+      border-radius: 8px;
+      background: #090d1a;
+      border: 1.5px solid #475569;
+      color: var(--gold);
+      font-size: 16px;
+      font-weight: 900;
+      text-align: right;
+      outline: none;
+    }
+
+    #inputActiveVal:focus {
+      border-color: var(--gold);
+    }
+
+    .active-slider-wrap {
+      flex: 1;
+      min-width: 140px;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #334155;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid var(--purple);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .nudge-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .nudge-btn {
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #f1f5f9;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .nudge-btn:hover:not(:disabled) {
+      background: #334155;
+      border-color: var(--gold);
+    }
+
+    .nudge-btn:disabled, #sliderActiveVal:disabled, #inputActiveVal:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 发射与重置控制按钮 */
+    .action-dock {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-launch {
+      border: none;
+      background: var(--gold);
+      color: #2e1065;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      padding: 11px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(253, 185, 39, 0.25);
+      white-space: nowrap;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-launch:hover:not(:disabled) {
+      background: #fde047;
+    }
+
+    .btn-launch:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-next {
+      border: none;
+      background: #10b981;
+      color: #052e16;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 11px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-next:hover {
+      background: #34d399;
+    }
+
+    .btn-icon {
+      border: 1.5px solid #475569;
+      background: #1e293b;
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-icon:hover {
+      background: #334155;
+    }
+
+    /* 弹窗遮罩通用样式 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 26, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .stage-overlay-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 26, 0.76);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 15;
+    }
+
+    .modal-card {
+      background: #111827;
+      border: 2px solid rgba(253, 185, 39, 0.45);
+      border-radius: 16px;
+      padding: 22px 24px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .modal-desc {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .modal-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .modal-stat-box {
+      background: #090d1a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 6px;
+    }
+
+    .modal-stat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .modal-stat-num {
+      font-size: 20px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .modal-actions > button {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .formula-card {
+      text-align: left;
+      max-width: 500px;
+    }
+
+    .formula-box {
+      background: #090d1a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.75;
+      margin-bottom: 12px;
+    }
+
+    .irrat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+
+    @media (max-width: 1024px) {
+      html, body {
+        height: auto;
+        min-height: 100%;
+        overflow-y: auto;
+      }
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .top-bar {
+        flex-wrap: wrap;
+      }
+      .stage-wrap {
+        height: 430px;
+        flex: none;
+      }
+      .bottom-dock {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .active-control-card {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 合并单顶栏：标题 + 模式切换/关卡进度 + 常用工具 -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="jersey-badge num">24</div>
+        <span class="brand-title">科比直升机平抛投篮</span>
+      </div>
+
+      <div class="top-center">
+        <div class="mode-switch">
+          <button id="btnModeCampaign" class="mode-btn active">🏆 闯关</button>
+          <button id="btnModeTimed" class="mode-btn">⏱ 限时</button>
+        </div>
+
+        <!-- 闯关进度组 -->
+        <div id="campaignBar" class="bar-cluster">
+          <div id="levelPills" class="level-pills"></div>
+          <span id="campaignStars" class="star-counter num">0/27 ★</span>
+          <button id="btnRestartCampaign" class="btn-util">重玩</button>
+        </div>
+
+        <!-- 限时挑战进度组 -->
+        <div id="timedBar" class="bar-cluster hidden">
+          <div class="diff-group">
+            <button id="btnDiffEasy" class="diff-btn active-easy">简</button>
+            <button id="btnDiffMedium" class="diff-btn">中</button>
+            <button id="btnDiffHard" class="diff-btn">难</button>
+          </div>
+          <button id="btnStartTimed" class="btn-gold-sm">▶ 开始 90s</button>
+          <span id="timedClock" class="timed-stat num" style="color:var(--gold);">90.0s</span>
+          <span class="timed-stat num" style="color:var(--emerald);">分 <span id="timedScore">0</span></span>
+          <span class="timed-stat num" style="color:#d8b4fe;"><span id="timedStreak">0</span>🔥</span>
+          <span class="timed-stat num" style="color:#cbd5e1;" title="当前难度历史最高分">最高 <span id="timedBest">0</span></span>
+        </div>
+      </div>
+
+      <div class="util-group">
+        <button id="btnSpeed" class="btn-util num" title="切换动画倍速">⚡ 1.5×</button>
+        <button id="btnHint" class="btn-util" style="color:var(--gold);" title="平抛核心公式与无理数近似">📐 公式</button>
+        <button id="btnSound" class="btn-util" title="开关合成音效">🔊</button>
+      </div>
+    </header>
+
+    <!-- 主画布舞台 -->
+    <main class="stage-wrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- 左上角精炼题干浮标 -->
+      <div class="stage-quest-pill">
+        <span id="questionBadge" class="q-badge">第 1 关</span>
+        <span id="taskTypeBadge" class="task-badge hoop">调篮筐 x</span>
+        <span id="questionText" class="q-desc">加载中...</span>
+      </div>
+
+      <!-- 右上角实时遥测 -->
+      <div class="stage-telemetry num">
+        <span>t = <strong id="liveT" style="color:var(--sky);">0.00 s</strong></span>
+        <span><strong id="livePos" style="color:var(--gold);">(0.0, 5.0) m</strong></span>
+        <span style="color:var(--emerald);">±0.50m</span>
+      </div>
+
+      <!-- 底部浮层反馈条 -->
+      <div id="feedbackBanner" class="feedback-toast success hidden">
+        <span id="feedbackText" class="feedback-main"></span>
+        <span id="feedbackFormula" class="feedback-sub num"></span>
+      </div>
+
+      <!-- 限时开始遮罩 -->
+      <div id="timedStartOverlay" class="stage-overlay-modal hidden">
+        <div class="modal-card">
+          <div style="font-size:34px;margin-bottom:6px;">⏱️</div>
+          <h2 class="modal-title">90 秒平抛限时挑战</h2>
+          <p id="timedOverlayDesc" class="modal-desc">
+            当前难度：<strong style="color:var(--emerald);">简单（纯整数）</strong>。轮流考查调篮筐、初速度与高度，误差 ≤ 0.50 m 即进框！
+          </p>
+          <div class="modal-actions">
+            <button id="btnOverlayStart" style="border:none;background:var(--gold);color:#2e1065;">立即开始挑战</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 限时结束成绩单 -->
+      <div id="timedResultModal" class="stage-overlay-modal hidden">
+        <div class="modal-card">
+          <div style="font-size:34px;margin-bottom:4px;">🏀</div>
+          <h2 class="modal-title">挑战结束！</h2>
+          <p id="resultDiffLabel" class="modal-desc" style="margin-bottom:12px;">难度：简单</p>
+          <div class="modal-grid-3">
+            <div class="modal-stat-box">
+              <div class="modal-stat-label">得分</div>
+              <div id="resScore" class="modal-stat-num num" style="color:var(--emerald);">0</div>
+            </div>
+            <div class="modal-stat-box">
+              <div class="modal-stat-label">命中率</div>
+              <div id="resAccuracy" class="modal-stat-num num" style="color:var(--sky);">0/0</div>
+            </div>
+            <div class="modal-stat-box">
+              <div class="modal-stat-label">最高连击</div>
+              <div id="resMaxStreak" class="modal-stat-num num" style="color:#d8b4fe;">0</div>
+            </div>
+          </div>
+          <p id="resComment" class="modal-desc"></p>
+          <div class="modal-actions">
+            <button id="btnPlayAgainTimed" style="border:none;background:var(--gold);color:#2e1065;">再来一局</button>
+            <button id="btnSwitchCampaign" style="border:1px solid #475569;background:#1e293b;color:#f1f5f9;">返回闯关</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 闯关全通关弹窗 -->
+      <div id="campaignVictoryModal" class="stage-overlay-modal hidden">
+        <div class="modal-card">
+          <div style="font-size:36px;margin-bottom:4px;">👑</div>
+          <h2 class="modal-title">全部 9 关通关！</h2>
+          <p class="modal-desc">曼巴精神已就位：三类平抛题型全部拿下。</p>
+          <div class="modal-stat-box" style="margin-bottom:14px;">
+            <div class="modal-stat-label">累计星级</div>
+            <div id="victoryStarsText" class="modal-stat-num num" style="color:var(--gold);font-size:26px;">27 / 27 ★</div>
+          </div>
+          <div class="modal-actions">
+            <button id="btnGoTimedHard" style="border:none;background:var(--gold);color:#2e1065;">挑战困难限时赛</button>
+            <button id="btnReplayAll" style="border:1px solid #475569;background:#1e293b;color:#f1f5f9;">重新闯关</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 统一底栏控制坞 -->
+    <footer class="bottom-dock">
+      <!-- 题目固定已知条件（只读紧凑芯片） -->
+      <div class="fixed-chips">
+        <div class="fixed-chip">
+          <span class="chip-label" id="fixedLabel1">已知高度 h</span>
+          <span class="chip-val num" id="fixedVal1">5 m</span>
+        </div>
+        <div class="fixed-chip">
+          <span class="chip-label" id="fixedLabel2">已知初速度 v₀</span>
+          <span class="chip-val num" id="fixedVal2">10 m/s</span>
+        </div>
+      </div>
+
+      <!-- 当前唯一可调变量控制卡 -->
+      <div id="activeControlCard" class="active-control-card mode-hoop">
+        <div class="active-label-group">
+          <span id="activeParamLabel" class="active-param-title">🏀 篮筐位置 x</span>
+          <div class="num-input-wrap">
+            <input id="inputActiveVal" class="num" type="number" step="0.1" min="2" max="60" value="22.0" />
+            <span id="activeUnit" style="font-size:12.5px;color:#94a3b8;font-weight:700;">m</span>
+          </div>
+        </div>
+
+        <div class="active-slider-wrap">
+          <input id="sliderActiveVal" type="range" min="2" max="60" step="0.1" value="22.0" />
+        </div>
+
+        <div class="nudge-row">
+          <button class="nudge-btn num" data-nudge="-1">-1</button>
+          <button class="nudge-btn num" data-nudge="-0.1">-0.1</button>
+          <button class="nudge-btn num" data-nudge="0.1">+0.1</button>
+          <button class="nudge-btn num" data-nudge="1">+1</button>
+        </div>
+      </div>
+
+      <!-- 发射与重置控制 -->
+      <div class="action-dock">
+        <button id="btnLaunch" class="btn-launch" title="快捷键：空格键出手，方向键微调">🏀 出手 (Space)</button>
+        <button id="btnNext" class="btn-next hidden">下一关 →</button>
+        <button id="btnResetBall" class="btn-icon" title="重置篮球回直升机">↺</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 公式提示弹窗 -->
+  <div id="hintModal" class="modal-backdrop hidden">
+    <div class="modal-card formula-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;color:var(--gold);font-size:17px;">📐 平抛公式速查（g = 10 m/s²）</h3>
+        <button id="btnCloseHint" class="btn-util">✕</button>
+      </div>
+      <div class="formula-box num">
+        <div><span style="color:var(--sky);">竖直下落：</span>h = ½ g t²  ⇒  t = √(2h / 10)</div>
+        <div><span style="color:var(--gold);">水平匀速：</span>x = v₀ · t</div>
+        <div><span style="color:var(--emerald);">已知 x、v₀ 求高：</span>h = 5 (x / v₀)²</div>
+      </div>
+      <div class="formula-box num">
+        <div style="color:#d8b4fe;font-weight:800;margin-bottom:6px;">常用根式近似：</div>
+        <div class="irrat-grid">
+          <div>√2 ≈ 1.414</div>
+          <div>√3 ≈ 1.732</div>
+          <div>√5 ≈ 2.236</div>
+          <div>√6 ≈ 2.449</div>
+          <div>√7 ≈ 2.646</div>
+          <div>√8 ≈ 2.828</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btnGotItHint" style="border:none;background:var(--purple);color:#ffffff;">明白，继续投篮</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    // === PHYSICS_ENGINE_START ===
+    /**
+     * 平抛运动严格解析物理核心（无外部依赖，纯数值计算）
+     * 坐标系约定：原点 O(0, 0) 位于直升机正下方与篮筐同一水平面；
+     * 抛出点为 (0, h)，水平向右为 +x，竖直向上为 +y，重力加速度 g = 10 m/s²。
+     */
+    class ProjectilePhysics {
+      static G = 10;
+      static TOLERANCE = 0.5;
+      static BULLSEYE_TOL = 0.15;
+
+      static flightTime(h) {
+        if (h <= 0) return 0;
+        return Math.sqrt((2 * h) / ProjectilePhysics.G);
+      }
+
+      static range(h, v0) {
+        return v0 * ProjectilePhysics.flightTime(h);
+      }
+
+      static requiredV0(h, x) {
+        const t = ProjectilePhysics.flightTime(h);
+        return t > 0 ? x / t : 0;
+      }
+
+      static requiredHeight(v0, x) {
+        if (v0 <= 0) return 0;
+        const t = x / v0;
+        return 0.5 * ProjectilePhysics.G * t * t;
+      }
+
+      /**
+       * 严格按解析解计算 t 时刻状态；超过落地时刻精确截断在 y = 0 处
+       */
+      static evalAt(h, v0, t) {
+        const exactT = ProjectilePhysics.flightTime(h);
+        if (t <= 0) {
+          return { t: 0, x: 0, y: h, vx: v0, vy: 0, landed: false };
+        }
+        if (t >= exactT) {
+          return {
+            t: exactT,
+            x: v0 * exactT,
+            y: 0,
+            vx: v0,
+            vy: -ProjectilePhysics.G * exactT,
+            landed: true
+          };
+        }
+        return {
+          t,
+          x: v0 * t,
+          y: h - 0.5 * ProjectilePhysics.G * t * t,
+          vx: v0,
+          vy: -ProjectilePhysics.G * t,
+          landed: false
+        };
+      }
+
+      static evaluateShot(h, v0, hoopX) {
+        const exactT = ProjectilePhysics.flightTime(h);
+        const landingX = v0 * exactT;
+        const diff = landingX - hoopX;
+        const absErr = Math.abs(diff);
+        return {
+          exactT,
+          landingX,
+          diff,
+          absErr,
+          scored: absErr <= ProjectilePhysics.TOLERANCE + 1e-12,
+          bullseye: absErr <= ProjectilePhysics.BULLSEYE_TOL + 1e-12
+        };
+      }
+    }
+
+    const CAMPAIGN_LEVELS = [
+      { id: 1, title: "第 1 关 · 初试身手", adjust: "hoop", h: 5, hLabel: "5 m", v0: 10, v0Label: "10 m/s", targetX: 10, initHoopX: 22, desc: "直升机高 h = 5 m，科比以 v₀ = 10 m/s 水平抛球，拖动篮筐接球" },
+      { id: 2, title: "第 2 关 · 精准出手", adjust: "vel", h: 20, hLabel: "20 m", hoopX: 24, hoopLabel: "24 m", targetV0: 12, initV0: 6, desc: "高度 h = 20 m，篮筐在 x = 24 m，调节水平初速度 v₀" },
+      { id: 3, title: "第 3 关 · 垂直爬升", adjust: "height", v0: 10, v0Label: "10 m/s", hoopX: 20, hoopLabel: "20 m", targetH: 20, initH: 7, desc: "v₀ = 10 m/s，篮筐在 x = 20 m，上下拖动直升机调高度 h" },
+      { id: 4, title: "第 4 关 · 高空远投", adjust: "hoop", h: 45, hLabel: "45 m", v0: 15, v0Label: "15 m/s", targetX: 45, initHoopX: 18, desc: "高空 h = 45 m，v₀ = 15 m/s，算出射程并将篮筐移至落点" },
+      { id: 5, title: "第 5 关 · 压哨绝杀", adjust: "vel", h: 45, hLabel: "45 m", hoopX: 36, hoopLabel: "36 m", targetV0: 12, initV0: 20, desc: "高度 h = 45 m，篮筐在 x = 36 m，调出压哨初速度 v₀" },
+      { id: 6, title: "第 6 关 · 精准悬停", adjust: "height", v0: 12, v0Label: "12 m/s", hoopX: 18, hoopLabel: "18 m", targetH: 11.25, initH: 24, desc: "v₀ = 12 m/s，篮筐在 x = 18 m（t 为小数），调悬停高度 h" },
+      { id: 7, title: "第 7 关 · 根号体验", adjust: "hoop", h: 10, hLabel: "10 m", v0: 10, v0Label: "10 m/s", targetX: 10 * Math.SQRT2, initHoopX: 28, desc: "h = 10 m（t = √2 s），v₀ = 10 m/s，估算根号射程移篮筐" },
+      { id: 8, title: "第 8 关 · 无理坐标", adjust: "vel", h: 15, hLabel: "15 m", hoopX: 15 * Math.sqrt(3), hoopLabel: "15√3 m", targetV0: 15, initV0: 8, desc: "h = 15 m，篮筐在 x = 15√3 m，化简根式算出精确初速度 v₀" },
+      { id: 9, title: "第 9 关 · 曼巴高度", adjust: "height", v0: 10, v0Label: "10 m/s", hoopX: 10 * Math.sqrt(6), hoopLabel: "10√6 m", targetH: 30, initH: 12, desc: "终极关：v₀ = 10 m/s，x = 10√6 m，用 h = 5(x/v₀)² 算出高度" }
+    ];
+    // === PHYSICS_ENGINE_END ===
+
+    if (typeof window !== "undefined" && typeof document !== "undefined") {
+      (() => {
+        const G = ProjectilePhysics.G;
+        const TOLERANCE = ProjectilePhysics.TOLERANCE;
+        const BULLSEYE_TOL = ProjectilePhysics.BULLSEYE_TOL;
+        const TIMED_DURATION = 90;
+
+        // 统一的速度箭头像素比例：确保 2~35 m/s 顺滑覆盖且不饱和截断
+        const VEL_PX_PER_MS = 3.8;
+        const VEL_MIN_PX = 20;
+        const VEL_MAX_PX = 148;
+
+        // ======================== 合成音效引擎 ========================
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function ensureAudio() {
+          if (!soundEnabled) return null;
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        }
+
+        function playSound(type) {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          if (type === "throw") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.17);
+          } else if (type === "swish") {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "triangle";
+              const t0 = now + idx * 0.05;
+              osc.frequency.setValueAtTime(f, t0);
+              gain.gain.setValueAtTime(0.12, t0);
+              gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.35);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(t0);
+              osc.stop(t0 + 0.36);
+            });
+          } else if (type === "miss") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.exponentialRampToValueAtTime(85, now + 0.25);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.28);
+          } else if (type === "tick") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(880, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.07);
+          }
+        }
+
+        // ======================== 状态与本地最高分 ========================
+        const state = {
+          mode: "campaign", // 'campaign' | 'timed'
+          timedDifficulty: "easy",
+          speedMult: 1.5,
+
+          levelIndex: 0,
+          levelStars: new Array(CAMPAIGN_LEVELS.length).fill(0),
+          attemptsThisLevel: 0,
+
+          timedActive: false,
+          timedRemaining: TIMED_DURATION,
+          timedScore: 0,
+          timedHits: 0,
+          timedShots: 0,
+          timedStreak: 0,
+          timedMaxStreak: 0,
+          timedQuestionNum: 0,
+          timedAdjustIdx: 0,
+          timedBestEasy: 0,
+          timedBestMedium: 0,
+          timedBestHard: 0,
+          lastTickSec: -1,
+
+          q: null,
+          hoopX: 10,
+          v0: 10,
+          height: 5,
+          xMax: 50,
+          yMax: 50,
+
+          simPhase: "ready", // 'ready' | 'flying' | 'scored' | 'missed'
+          ball: { x: 0, y: 5, vx: 10, vy: 0, t: 0, rot: 0 },
+          trail: [],
+          strobePoints: [],
+          particles: [],
+          netSwish: 0,
+          rotorAngle: 0,
+          hoverPhase: 0,
+          bounceCount: 0,
+          autoNextTimer: null,
+
+          dragging: null,
+          hoverTarget: null
+        };
+
+        try {
+          state.timedBestEasy = parseInt(localStorage.getItem("kobe_proj_best_easy") || "0", 10) || 0;
+          state.timedBestMedium = parseInt(localStorage.getItem("kobe_proj_best_medium") || "0", 10) || 0;
+          state.timedBestHard = parseInt(localStorage.getItem("kobe_proj_best_hard") || "0", 10) || 0;
+        } catch (e) {}
+
+        // ======================== DOM 引用 ========================
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        const btnModeCampaign = document.getElementById("btnModeCampaign");
+        const btnModeTimed = document.getElementById("btnModeTimed");
+        const btnSpeed = document.getElementById("btnSpeed");
+        const btnHint = document.getElementById("btnHint");
+        const btnSound = document.getElementById("btnSound");
+
+        const campaignBar = document.getElementById("campaignBar");
+        const levelPills = document.getElementById("levelPills");
+        const campaignStars = document.getElementById("campaignStars");
+        const btnRestartCampaign = document.getElementById("btnRestartCampaign");
+
+        const timedBar = document.getElementById("timedBar");
+        const btnDiffEasy = document.getElementById("btnDiffEasy");
+        const btnDiffMedium = document.getElementById("btnDiffMedium");
+        const btnDiffHard = document.getElementById("btnDiffHard");
+        const btnStartTimed = document.getElementById("btnStartTimed");
+        const timedClock = document.getElementById("timedClock");
+        const timedScore = document.getElementById("timedScore");
+        const timedStreak = document.getElementById("timedStreak");
+        const timedBest = document.getElementById("timedBest");
+
+        const timedStartOverlay = document.getElementById("timedStartOverlay");
+        const timedOverlayDesc = document.getElementById("timedOverlayDesc");
+        const btnOverlayStart = document.getElementById("btnOverlayStart");
+
+        const timedResultModal = document.getElementById("timedResultModal");
+        const resultDiffLabel = document.getElementById("resultDiffLabel");
+        const resScore = document.getElementById("resScore");
+        const resAccuracy = document.getElementById("resAccuracy");
+        const resMaxStreak = document.getElementById("resMaxStreak");
+        const resComment = document.getElementById("resComment");
+        const btnPlayAgainTimed = document.getElementById("btnPlayAgainTimed");
+        const btnSwitchCampaign = document.getElementById("btnSwitchCampaign");
+
+        const campaignVictoryModal = document.getElementById("campaignVictoryModal");
+        const victoryStarsText = document.getElementById("victoryStarsText");
+        const btnGoTimedHard = document.getElementById("btnGoTimedHard");
+        const btnReplayAll = document.getElementById("btnReplayAll");
+
+        const questionBadge = document.getElementById("questionBadge");
+        const taskTypeBadge = document.getElementById("taskTypeBadge");
+        const questionText = document.getElementById("questionText");
+        const liveT = document.getElementById("liveT");
+        const livePos = document.getElementById("livePos");
+
+        const feedbackBanner = document.getElementById("feedbackBanner");
+        const feedbackText = document.getElementById("feedbackText");
+        const feedbackFormula = document.getElementById("feedbackFormula");
+
+        const fixedLabel1 = document.getElementById("fixedLabel1");
+        const fixedVal1 = document.getElementById("fixedVal1");
+        const fixedLabel2 = document.getElementById("fixedLabel2");
+        const fixedVal2 = document.getElementById("fixedVal2");
+
+        const activeControlCard = document.getElementById("activeControlCard");
+        const activeParamLabel = document.getElementById("activeParamLabel");
+        const inputActiveVal = document.getElementById("inputActiveVal");
+        const activeUnit = document.getElementById("activeUnit");
+        const sliderActiveVal = document.getElementById("sliderActiveVal");
+        const nudgeBtns = Array.from(document.querySelectorAll(".nudge-btn"));
+
+        const btnLaunch = document.getElementById("btnLaunch");
+        const btnNext = document.getElementById("btnNext");
+        const btnResetBall = document.getElementById("btnResetBall");
+
+        const hintModal = document.getElementById("hintModal");
+        const btnCloseHint = document.getElementById("btnCloseHint");
+        const btnGotItHint = document.getElementById("btnGotItHint");
+
+        function blurActiveControl() {
+          if (document.activeElement && typeof document.activeElement.blur === "function") {
+            document.activeElement.blur();
+          }
+        }
+
+        // ======================== 限时随机题库生成 ========================
+        function randChoice(arr) {
+          return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function pickInitOffset(target, minVal, maxVal, deltaMag) {
+          let init = +(target + (Math.random() > 0.5 ? deltaMag : -deltaMag)).toFixed(1);
+          init = Math.max(minVal, Math.min(maxVal, init));
+          if (Math.abs(init - target) < Math.max(3, deltaMag * 0.4)) {
+            init = target > (minVal + maxVal) / 2
+              ? +(minVal + deltaMag * 0.6).toFixed(1)
+              : +(maxVal - deltaMag * 0.6).toFixed(1);
+          }
+          return Math.max(minVal, Math.min(maxVal, init));
+        }
+
+        function buildIntegerQuestion(adjust, qNum, tagLabel) {
+          const t = randChoice([1, 2, 3]);
+          const h = 5 * t * t;
+          const v0Pool = t === 3 ? [6, 8, 9, 10, 12, 14, 15, 16] : [6, 8, 10, 12, 14, 15, 16, 18, 20];
+          const v0 = randChoice(v0Pool);
+          const x = v0 * t;
+
+          if (adjust === "hoop") {
+            return {
+              title: `第 ${qNum} 题 · ${tagLabel}`, adjust: "hoop", h, hLabel: `${h} m`, v0, v0Label: `${v0} m/s`,
+              targetX: x, initHoopX: Math.round(pickInitOffset(x, 4, 52, 10)),
+              desc: `h = ${h} m，v₀ = ${v0} m/s，拖动篮筐至落点`
+            };
+          } else if (adjust === "vel") {
+            return {
+              title: `第 ${qNum} 题 · ${tagLabel}`, adjust: "vel", h, hLabel: `${h} m`, hoopX: x, hoopLabel: `${x} m`,
+              targetV0: v0, initV0: Math.round(pickInitOffset(v0, 4, 28, 6)),
+              desc: `h = ${h} m，篮筐 x = ${x} m，调节初速度 v₀`
+            };
+          }
+          return {
+            title: `第 ${qNum} 题 · ${tagLabel}`, adjust: "height", v0, v0Label: `${v0} m/s`, hoopX: x, hoopLabel: `${x} m`,
+            targetH: h, initH: Math.round(pickInitOffset(h, 4, 48, 10)),
+            desc: `v₀ = ${v0} m/s，篮筐 x = ${x} m，调节高度 h`
+          };
+        }
+
+        function buildDecimalQuestion(adjust, qNum, tagLabel) {
+          const t = randChoice([1.2, 1.4, 1.5, 1.6, 1.8, 2.2, 2.4, 2.5]);
+          const h = +(5 * t * t).toFixed(2);
+          const v0 = randChoice([7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5, 14.5, 16]);
+          const x = +(v0 * t).toFixed(2);
+
+          if (adjust === "hoop") {
+            return {
+              title: `第 ${qNum} 题 · ${tagLabel}`, adjust: "hoop", h, hLabel: `${h} m`, v0, v0Label: `${v0} m/s`,
+              targetX: x, initHoopX: pickInitOffset(x, 5, 48, 8.5),
+              desc: `h = ${h} m，v₀ = ${v0} m/s，拖动篮筐至落点`
+            };
+          } else if (adjust === "vel") {
+            return {
+              title: `第 ${qNum} 题 · ${tagLabel}`, adjust: "vel", h, hLabel: `${h} m`, hoopX: x, hoopLabel: `${x.toFixed(2)} m`,
+              targetV0: v0, initV0: pickInitOffset(v0, 4, 28, 5.2),
+              desc: `h = ${h} m，篮筐 x = ${x.toFixed(2)} m，调节初速度 v₀`
+            };
+          }
+          return {
+            title: `第 ${qNum} 题 · ${tagLabel}`, adjust: "height", v0, v0Label: `${v0} m/s`, hoopX: x, hoopLabel: `${x.toFixed(2)} m`,
+            targetH: h, initH: pickInitOffset(h, 4, 44, 8.5),
+            desc: `v₀ = ${v0} m/s，篮筐 x = ${x.toFixed(2)} m，调节高度 h`
+          };
+        }
+
+        function buildIrrationalQuestion(adjust, qNum, tagLabel) {
+          const k = randChoice([2, 3, 5, 6, 7]);
+          const h = 5 * k;
+          const t = Math.sqrt(k);
+          const v0Options = [
+            { val: 8, label: "8 m/s", coeff: "8" },
+            { val: 10, label: "10 m/s", coeff: "10" },
+            { val: 12, label: "12 m/s", coeff: "12" },
+            { val: 12.5, label: "12.5 m/s", coeff: "12.5" },
+            { val: 14, label: "14 m/s", coeff: "14" },
+            { val: 15, label: "15 m/s", coeff: "15" }
+          ];
+          const validV0 = v0Options.filter((o) => o.val * t >= 10 && o.val * t <= 48);
+          const chosenV = randChoice(validV0.length ? validV0 : v0Options);
+          const x = chosenV.val * t;
+
+          if (adjust === "hoop") {
+            return {
+              title: `第 ${qNum} 题 · ${tagLabel}`, adjust: "hoop", h, hLabel: `${h} m`, v0: chosenV.val, v0Label: chosenV.label,
+              targetX: x, initHoopX: pickInitOffset(x, 5, 48, 9),
+              desc: `h = ${h} m (t = √${k} s)，v₀ = ${chosenV.label}，拖动篮筐`
+            };
+          } else if (adjust === "vel") {
+            const xDisplay = Math.random() < 0.6 ? `${chosenV.coeff}√${k} m` : `${x.toFixed(2)} m`;
+            return {
+              title: `第 ${qNum} 题 · ${tagLabel}`, adjust: "vel", h, hLabel: `${h} m`, hoopX: x, hoopLabel: xDisplay,
+              targetV0: chosenV.val, initV0: pickInitOffset(chosenV.val, 4, 28, 5.5),
+              desc: `h = ${h} m，篮筐 x = ${xDisplay}，计算并调节 v₀`
+            };
+          }
+          const xDisplay = `${chosenV.coeff}√${k} m`;
+          return {
+            title: `第 ${qNum} 题 · ${tagLabel}`, adjust: "height", v0: chosenV.val, v0Label: chosenV.label, hoopX: x, hoopLabel: xDisplay,
+            targetH: h, initH: pickInitOffset(h, 4, 44, 9),
+            desc: `v₀ = ${chosenV.label}，篮筐 x = ${xDisplay}，调节高度 h`
+          };
+        }
+
+        function generateTimedQuestion(difficulty) {
+          state.timedQuestionNum += 1;
+          const types = ["hoop", "vel", "height"];
+          const adjust = types[state.timedAdjustIdx % types.length];
+          state.timedAdjustIdx += 1;
+
+          if (difficulty === "easy") return buildIntegerQuestion(adjust, state.timedQuestionNum, "简单");
+          if (difficulty === "medium") {
+            return Math.random() < 0.7
+              ? buildDecimalQuestion(adjust, state.timedQuestionNum, "中等")
+              : buildIntegerQuestion(adjust, state.timedQuestionNum, "中等");
+          }
+          return Math.random() < 0.7
+            ? buildIrrationalQuestion(adjust, state.timedQuestionNum, "困难")
+            : buildDecimalQuestion(adjust, state.timedQuestionNum, "困难");
+        }
+
+        // ======================== 坐标映射 ========================
+        function getPlotRect() {
+          const w = canvas.clientWidth;
+          const h = canvas.clientHeight;
+          const padLeft = w < 520 ? 58 : 74;
+          const padRight = w < 520 ? 22 : 34;
+          const padTop = 54;
+          const padBottom = w < 520 ? 52 : 60;
+          return {
+            x0: padLeft,
+            y0: h - padBottom,
+            pw: Math.max(100, w - padLeft - padRight),
+            ph: Math.max(100, h - padTop - padBottom),
+            w,
+            h
+          };
+        }
+
+        function worldToScreen(wx, wy) {
+          const r = getPlotRect();
+          return {
+            sx: r.x0 + (wx / state.xMax) * r.pw,
+            sy: r.y0 - (wy / state.yMax) * r.ph
+          };
+        }
+
+        function screenToWorld(sx, sy) {
+          const r = getPlotRect();
+          return {
+            wx: ((sx - r.x0) / r.pw) * state.xMax,
+            wy: ((r.y0 - sy) / r.ph) * state.yMax
+          };
+        }
+
+        function computeAxisBounds(q) {
+          const refX = q.adjust === "hoop" ? Math.max(q.targetX, q.initHoopX) : q.hoopX;
+          const neededX = Math.max(25, refX * 1.25 + 5);
+          state.xMax = Math.min(70, Math.ceil(neededX / 10) * 10);
+
+          const refY = q.adjust === "height" ? Math.max(q.targetH, q.initH) : q.h;
+          const neededY = Math.max(20, refY * 1.3 + 4);
+          state.yMax = Math.min(60, Math.ceil(neededY / 5) * 5);
+        }
+
+        // ======================== 加载题目与统一底栏同步 ========================
+        function loadQuestion(q) {
+          if (state.autoNextTimer) {
+            clearTimeout(state.autoNextTimer);
+            state.autoNextTimer = null;
+          }
+          state.q = q;
+          state.simPhase = "ready";
+          state.trail = [];
+          state.strobePoints = [];
+          state.particles = [];
+          state.netSwish = 0;
+          state.bounceCount = 0;
+
+          if (q.adjust === "hoop") {
+            state.height = q.h;
+            state.v0 = q.v0;
+            state.hoopX = q.initHoopX;
+          } else if (q.adjust === "vel") {
+            state.height = q.h;
+            state.hoopX = q.hoopX;
+            state.v0 = q.initV0;
+          } else {
+            state.v0 = q.v0;
+            state.hoopX = q.hoopX;
+            state.height = q.initH;
+          }
+
+          computeAxisBounds(q);
+          resetBallToHeli();
+
+          questionBadge.textContent = q.title;
+          questionText.textContent = q.desc;
+          if (q.adjust === "hoop") {
+            taskTypeBadge.textContent = "调篮筐 x";
+            taskTypeBadge.className = "task-badge hoop";
+          } else if (q.adjust === "vel") {
+            taskTypeBadge.textContent = "调初速度 v₀";
+            taskTypeBadge.className = "task-badge vel";
+          } else {
+            taskTypeBadge.textContent = "调高度 h";
+            taskTypeBadge.className = "task-badge height";
+          }
+
+          hideFeedback();
+          btnNext.classList.add("hidden");
+          syncControlsUI();
+        }
+
+        function resetBallToHeli() {
+          if (!state.q) return;
+          state.simPhase = "ready";
+          state.ball = { x: 0, y: state.height, vx: state.v0, vy: 0, t: 0, rot: 0 };
+          state.trail = [];
+          state.strobePoints = [];
+          state.bounceCount = 0;
+          updateLiveTelemetry();
+        }
+
+        function getActiveRangeMeta() {
+          const q = state.q;
+          if (!q || q.adjust === "hoop") {
+            return { min: 2, max: state.xMax - 2, val: state.hoopX, label: "🏀 篮筐位置 x", unit: "m", cls: "mode-hoop" };
+          }
+          if (q.adjust === "vel") {
+            return { min: 2, max: 35, val: state.v0, label: "🚀 初速度 v₀", unit: "m/s", cls: "mode-vel" };
+          }
+          return { min: 2, max: state.yMax - 2, val: state.height, label: "🚁 抛出高度 h", unit: "m", cls: "mode-height" };
+        }
+
+        function setActiveParamValue(rawVal) {
+          const meta = getActiveRangeMeta();
+          const clamped = Math.round(Math.max(meta.min, Math.min(meta.max, rawVal)) * 10) / 10;
+          if (state.q.adjust === "hoop") state.hoopX = clamped;
+          else if (state.q.adjust === "vel") state.v0 = clamped;
+          else state.height = clamped;
+          syncControlsUI();
+        }
+
+        function syncControlsUI() {
+          const q = state.q;
+          if (!q) return;
+
+          const isInteractive = state.simPhase === "ready" && (state.mode === "campaign" || state.timedActive);
+          if (state.simPhase === "ready") {
+            state.ball.y = state.height;
+            state.ball.vx = state.v0;
+          }
+
+          // 只展示题目固定的两个条件
+          if (q.adjust === "hoop") {
+            fixedLabel1.textContent = "已知高度 h";
+            fixedVal1.textContent = q.hLabel;
+            fixedLabel2.textContent = "已知初速度 v₀";
+            fixedVal2.textContent = q.v0Label;
+          } else if (q.adjust === "vel") {
+            fixedLabel1.textContent = "已知高度 h";
+            fixedVal1.textContent = q.hLabel;
+            fixedLabel2.textContent = "篮筐位置 x";
+            fixedVal2.textContent = q.hoopLabel;
+          } else {
+            fixedLabel1.textContent = "已知初速度 v₀";
+            fixedVal1.textContent = q.v0Label;
+            fixedLabel2.textContent = "篮筐位置 x";
+            fixedVal2.textContent = q.hoopLabel;
+          }
+
+          // 同步唯一的动态控制卡片
+          const meta = getActiveRangeMeta();
+          activeControlCard.className = `active-control-card ${meta.cls}`;
+          activeParamLabel.textContent = meta.label;
+          activeUnit.textContent = meta.unit;
+          sliderActiveVal.min = String(meta.min);
+          sliderActiveVal.max = String(meta.max);
+          inputActiveVal.min = String(meta.min);
+          inputActiveVal.max = String(meta.max);
+
+          sliderActiveVal.disabled = !isInteractive;
+          inputActiveVal.disabled = !isInteractive;
+          nudgeBtns.forEach((b) => { b.disabled = !isInteractive; });
+
+          sliderActiveVal.value = meta.val.toFixed(1);
+          if (document.activeElement !== inputActiveVal) {
+            inputActiveVal.value = meta.val.toFixed(1);
+          }
+
+          btnLaunch.disabled = state.simPhase === "flying" || (state.mode === "timed" && !state.timedActive);
+          updateLiveTelemetry();
+        }
+
+        function updateLiveTelemetry() {
+          liveT.textContent = `${state.ball.t.toFixed(2)} s`;
+          livePos.textContent = `(${state.ball.x.toFixed(1)}, ${Math.max(0, state.ball.y).toFixed(1)}) m`;
+        }
+
+        function showFeedback(isSuccess, text, formulaText) {
+          feedbackBanner.classList.remove("hidden");
+          feedbackBanner.className = isSuccess ? "feedback-toast success" : "feedback-toast fail";
+          feedbackText.textContent = text;
+          feedbackFormula.textContent = formulaText;
+        }
+
+        function hideFeedback() {
+          feedbackBanner.classList.add("hidden");
+        }
+
+        function renderCampaignPills() {
+          levelPills.innerHTML = "";
+          let totalStars = 0;
+          CAMPAIGN_LEVELS.forEach((lv, idx) => {
+            const stars = state.levelStars[idx];
+            totalStars += stars;
+            const btn = document.createElement("button");
+            btn.className = `pill-btn ${
+              idx === state.levelIndex ? "current" : stars > 0 ? "cleared" : ""
+            }`;
+            btn.textContent = stars > 0 ? `${lv.id}★` : `${lv.id}`;
+            btn.title = lv.title;
+            btn.addEventListener("click", () => {
+              if (state.mode !== "campaign") return;
+              blurActiveControl();
+              state.levelIndex = idx;
+              state.attemptsThisLevel = 0;
+              loadQuestion(CAMPAIGN_LEVELS[idx]);
+              renderCampaignPills();
+            });
+            levelPills.appendChild(btn);
+          });
+          campaignStars.textContent = `${totalStars}/27 ★`;
+        }
+
+        function getCurrentBest() {
+          if (state.timedDifficulty === "easy") return state.timedBestEasy;
+          if (state.timedDifficulty === "medium") return state.timedBestMedium;
+          return state.timedBestHard;
+        }
+
+        function updateTimedHUD() {
+          timedClock.textContent = `${Math.max(0, state.timedRemaining).toFixed(1)}s`;
+          timedClock.className = (state.timedRemaining <= 15 && state.timedActive)
+            ? "timed-stat num urgent"
+            : "timed-stat num";
+          timedClock.style.color = (state.timedRemaining <= 15 && state.timedActive) ? "#fecdd3" : "var(--gold)";
+          timedScore.textContent = String(state.timedScore);
+          timedStreak.textContent = String(state.timedStreak);
+          timedBest.textContent = String(getCurrentBest());
+        }
+
+        // ======================== 模式切换 ========================
+        function switchMode(mode) {
+          state.mode = mode;
+          state.timedActive = false;
+          timedResultModal.classList.add("hidden");
+          campaignVictoryModal.classList.add("hidden");
+
+          if (mode === "campaign") {
+            btnModeCampaign.classList.add("active");
+            btnModeTimed.classList.remove("active");
+            campaignBar.classList.remove("hidden");
+            timedBar.classList.add("hidden");
+            timedStartOverlay.classList.add("hidden");
+            state.attemptsThisLevel = 0;
+            loadQuestion(CAMPAIGN_LEVELS[state.levelIndex]);
+            renderCampaignPills();
+          } else {
+            btnModeTimed.classList.add("active");
+            btnModeCampaign.classList.remove("active");
+            campaignBar.classList.add("hidden");
+            timedBar.classList.remove("hidden");
+            prepareTimedIdle();
+          }
+        }
+
+        function setTimedDifficulty(diff) {
+          state.timedDifficulty = diff;
+          btnDiffEasy.className = diff === "easy" ? "diff-btn active-easy" : "diff-btn";
+          btnDiffMedium.className = diff === "medium" ? "diff-btn active-medium" : "diff-btn";
+          btnDiffHard.className = diff === "hard" ? "diff-btn active-hard" : "diff-btn";
+
+          if (diff === "easy") {
+            timedOverlayDesc.innerHTML = '当前难度：<strong style="color:var(--emerald);">简单（纯整数）</strong>。轮流考查调篮筐、初速度与高度，误差 ≤ 0.50 m 即进框！';
+          } else if (diff === "medium") {
+            timedOverlayDesc.innerHTML = '当前难度：<strong style="color:var(--gold);">中等（小数与整数）</strong>。时间与射程含小数，考验精准心算！';
+          } else {
+            timedOverlayDesc.innerHTML = '当前难度：<strong style="color:var(--rose);">困难（无理数）</strong>。出现 √2、√3、√5 等无理坐标，考验根式估算！';
+          }
+          state.timedActive = false;
+          prepareTimedIdle();
+        }
+
+        function prepareTimedIdle() {
+          state.timedRemaining = TIMED_DURATION;
+          state.timedScore = 0;
+          state.timedHits = 0;
+          state.timedShots = 0;
+          state.timedStreak = 0;
+          state.timedMaxStreak = 0;
+          state.timedQuestionNum = 0;
+          state.timedAdjustIdx = 0;
+          state.lastTickSec = -1;
+          timedResultModal.classList.add("hidden");
+          timedStartOverlay.classList.remove("hidden");
+          updateTimedHUD();
+
+          const previewQ = generateTimedQuestion(state.timedDifficulty);
+          state.timedQuestionNum = 0;
+          state.timedAdjustIdx = 0;
+          loadQuestion(previewQ);
+        }
+
+        function startTimedChallenge() {
+          ensureAudio();
+          timedStartOverlay.classList.add("hidden");
+          timedResultModal.classList.add("hidden");
+          state.timedActive = true;
+          state.timedRemaining = TIMED_DURATION;
+          state.timedScore = 0;
+          state.timedHits = 0;
+          state.timedShots = 0;
+          state.timedStreak = 0;
+          state.timedMaxStreak = 0;
+          state.timedQuestionNum = 0;
+          state.timedAdjustIdx = 0;
+          state.lastTickSec = -1;
+          updateTimedHUD();
+          loadQuestion(generateTimedQuestion(state.timedDifficulty));
+        }
+
+        function finishTimedChallenge() {
+          state.timedActive = false;
+          if (state.autoNextTimer) {
+            clearTimeout(state.autoNextTimer);
+            state.autoNextTimer = null;
+          }
+          if (state.timedDifficulty === "easy" && state.timedScore > state.timedBestEasy) {
+            state.timedBestEasy = state.timedScore;
+            try { localStorage.setItem("kobe_proj_best_easy", String(state.timedBestEasy)); } catch (e) {}
+          } else if (state.timedDifficulty === "medium" && state.timedScore > state.timedBestMedium) {
+            state.timedBestMedium = state.timedScore;
+            try { localStorage.setItem("kobe_proj_best_medium", String(state.timedBestMedium)); } catch (e) {}
+          } else if (state.timedDifficulty === "hard" && state.timedScore > state.timedBestHard) {
+            state.timedBestHard = state.timedScore;
+            try { localStorage.setItem("kobe_proj_best_hard", String(state.timedBestHard)); } catch (e) {}
+          }
+          updateTimedHUD();
+
+          const diffNames = { easy: "难度：简单（纯整数）", medium: "难度：中等（小数）", hard: "难度：困难（无理数）" };
+          resultDiffLabel.textContent = diffNames[state.timedDifficulty];
+          resScore.textContent = String(state.timedScore);
+          resAccuracy.textContent = `${state.timedHits}/${state.timedShots}`;
+          resMaxStreak.textContent = String(state.timedMaxStreak);
+          resComment.textContent = state.timedScore >= 800
+            ? "🔥 曼巴精神附体！平抛计算又快又准！"
+            : state.timedScore >= 400
+              ? "👏 手感很稳！继续冲击更高连击！"
+              : "💪 再接再厉！牢记 t = √(2h/10) 与 x = v₀t。";
+
+          timedResultModal.classList.remove("hidden");
+          syncControlsUI();
+        }
+
+        // ======================== 投篮发射与得分判定 ========================
+        function launchBall() {
+          if (!state.q) return;
+          if (state.mode === "timed" && !state.timedActive) return;
+
+          if (state.simPhase === "scored") {
+            goNextQuestion();
+            return;
+          }
+          if (state.simPhase === "missed") {
+            if (state.mode === "timed") {
+              goNextQuestion();
+            } else {
+              resetBallToHeli();
+              hideFeedback();
+              syncControlsUI();
+            }
+            return;
+          }
+          if (state.simPhase !== "ready") return;
+
+          ensureAudio();
+          playSound("throw");
+
+          state.simPhase = "flying";
+          state.ball = { x: 0, y: state.height, vx: state.v0, vy: 0, t: 0, rot: 0 };
+          state.trail = [{ x: 0, y: state.height }];
+          state.strobePoints = [{ x: 0, y: state.height, t: 0 }];
+          state.bounceCount = 0;
+
+          if (state.mode === "campaign") state.attemptsThisLevel += 1;
+          else state.timedShots += 1;
+
+          hideFeedback();
+          syncControlsUI();
+        }
+
+        function spawnParticles(wx, wy, isSuccess) {
+          const colors = isSuccess ? ["#fdb927", "#a855f7", "#34d399", "#ffffff"] : ["#f43f5e", "#fb923c", "#94a3b8"];
+          const count = isSuccess ? 38 : 16;
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = (isSuccess ? 3 : 2) + Math.random() * (isSuccess ? 9 : 5);
+            state.particles.push({
+              x: wx, y: wy,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed + (isSuccess ? 4 : 2),
+              life: 1.0,
+              color: colors[i % colors.length],
+              size: 3 + Math.random() * 4
+            });
+          }
+        }
+
+        function evaluateLanding() {
+          const res = ProjectilePhysics.evaluateShot(state.height, state.v0, state.hoopX);
+          const formulaInfo = `t=${res.exactT.toFixed(2)}s · 落点 ${res.landingX.toFixed(2)}m · 误差 ${res.absErr.toFixed(2)}m`;
+
+          if (res.scored) {
+            state.simPhase = "scored";
+            state.netSwish = 1.0;
+            playSound("swish");
+            spawnParticles(state.hoopX, 0, true);
+
+            if (state.mode === "campaign") {
+              const stars = (res.bullseye && state.attemptsThisLevel === 1) ? 3
+                : (res.absErr <= 0.35 || state.attemptsThisLevel <= 2) ? 2 : 1;
+              state.levelStars[state.levelIndex] = Math.max(state.levelStars[state.levelIndex], stars);
+              renderCampaignPills();
+              const starStr = "★".repeat(stars) + "☆".repeat(3 - stars);
+              showFeedback(true, `🎉 进框！(${starStr})${res.bullseye ? " 空心绝杀！" : ""}`, formulaInfo);
+              btnNext.classList.remove("hidden");
+              btnNext.textContent = state.levelIndex < CAMPAIGN_LEVELS.length - 1 ? "下一关 →" : "查看成绩 🏆";
+            } else {
+              state.timedHits += 1;
+              state.timedStreak += 1;
+              state.timedMaxStreak = Math.max(state.timedMaxStreak, state.timedStreak);
+              const bullBonus = res.bullseye ? 50 : 0;
+              const streakBonus = Math.min(100, (state.timedStreak - 1) * 20);
+              const gained = 100 + bullBonus + streakBonus;
+              state.timedScore += gained;
+              updateTimedHUD();
+              showFeedback(true, `✅ +${gained}分 ${bullBonus ? "🎯空心 " : ""}${streakBonus ? "🔥连击" : ""}`, formulaInfo);
+              btnNext.classList.remove("hidden");
+              btnNext.textContent = "下一题 →";
+              state.autoNextTimer = setTimeout(() => {
+                if (state.mode === "timed" && state.timedActive && state.simPhase === "scored") goNextQuestion();
+              }, 1100);
+            }
+          } else {
+            state.simPhase = "missed";
+            playSound("miss");
+            spawnParticles(res.landingX, 0, false);
+            const hint = res.diff < 0 ? `短了 ${res.absErr.toFixed(2)} m` : `远了 ${res.absErr.toFixed(2)} m`;
+
+            if (state.mode === "timed") {
+              state.timedStreak = 0;
+              updateTimedHUD();
+              showFeedback(false, `❌ 打铁！${hint}`, formulaInfo);
+              btnNext.classList.remove("hidden");
+              btnNext.textContent = "下一题 →";
+              state.autoNextTimer = setTimeout(() => {
+                if (state.mode === "timed" && state.timedActive && state.simPhase === "missed") goNextQuestion();
+              }, 1150);
+            } else {
+              showFeedback(false, `❌ 偏出（${hint}），调准后按空格重投`, formulaInfo);
+              btnNext.classList.add("hidden");
+            }
+          }
+          syncControlsUI();
+        }
+
+        function goNextQuestion() {
+          if (state.autoNextTimer) {
+            clearTimeout(state.autoNextTimer);
+            state.autoNextTimer = null;
+          }
+          if (state.mode === "campaign") {
+            if (state.levelIndex < CAMPAIGN_LEVELS.length - 1) {
+              state.levelIndex += 1;
+              state.attemptsThisLevel = 0;
+              loadQuestion(CAMPAIGN_LEVELS[state.levelIndex]);
+              renderCampaignPills();
+            } else {
+              const total = state.levelStars.reduce((a, b) => a + b, 0);
+              victoryStarsText.textContent = `${total} / ${CAMPAIGN_LEVELS.length * 3} ★`;
+              campaignVictoryModal.classList.remove("hidden");
+            }
+          } else if (state.timedActive) {
+            loadQuestion(generateTimedQuestion(state.timedDifficulty));
+          }
+        }
+
+        // ======================== 主循环（调用严格解析核心） ========================
+        let lastFrameTime = performance.now();
+
+        function update(dt) {
+          state.rotorAngle += dt * 28;
+          state.hoverPhase += dt * 3.2;
+
+          if (state.netSwish > 0) state.netSwish = Math.max(0, state.netSwish - dt * 1.4);
+
+          for (let i = state.particles.length - 1; i >= 0; i--) {
+            const p = state.particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy -= 18 * dt;
+            p.life -= dt * 1.15;
+            if (p.life <= 0) state.particles.splice(i, 1);
+          }
+
+          if (state.mode === "timed" && state.timedActive) {
+            state.timedRemaining -= dt;
+            const secLeft = Math.ceil(state.timedRemaining);
+            if (secLeft <= 10 && secLeft > 0 && secLeft !== state.lastTickSec) {
+              state.lastTickSec = secLeft;
+              playSound("tick");
+            }
+            if (state.timedRemaining <= 0) {
+              state.timedRemaining = 0;
+              finishTimedChallenge();
+            }
+            updateTimedHUD();
+          }
+
+          if (state.simPhase === "flying" && state.q) {
+            const simDt = dt * state.speedMult;
+            const nextT = state.ball.t + simDt;
+            const st = ProjectilePhysics.evalAt(state.height, state.v0, nextT);
+
+            state.ball.t = st.t;
+            state.ball.x = st.x;
+            state.ball.y = st.y;
+            state.ball.vx = st.vx;
+            state.ball.vy = st.vy;
+            state.ball.rot += simDt * 9;
+
+            state.trail.push({ x: st.x, y: st.y });
+            const lastStrobe = state.strobePoints[state.strobePoints.length - 1];
+            if (!lastStrobe || st.t - lastStrobe.t >= 0.25) {
+              state.strobePoints.push({ x: st.x, y: st.y, t: st.t });
+            }
+            updateLiveTelemetry();
+
+            if (st.landed) {
+              evaluateLanding();
+            }
+          } else if ((state.simPhase === "scored" || state.simPhase === "missed") && state.ball.y > -2.6) {
+            const simDt = dt * 1.1;
+            if (state.simPhase === "scored") {
+              state.ball.x += (state.hoopX - state.ball.x) * Math.min(1, simDt * 8);
+              state.ball.vy = Math.max(-14, state.ball.vy - G * simDt);
+              state.ball.y += state.ball.vy * simDt * 0.45;
+            } else {
+              if (state.bounceCount === 0) {
+                state.bounceCount = 1;
+                state.ball.vy = 5.5;
+                state.ball.vx = state.v0 * 0.35;
+              }
+              state.ball.x += state.ball.vx * simDt;
+              state.ball.vy -= G * simDt * 1.4;
+              state.ball.y += state.ball.vy * simDt * 0.6;
+            }
+            state.ball.rot += simDt * 5;
+          }
+        }
+
+        // ======================== Canvas 高对比渲染 ========================
+        function roundRectPath(c, x, y, w, h, r) {
+          const rr = Math.min(r, w * 0.5, h * 0.5);
+          c.beginPath();
+          c.moveTo(x + rr, y);
+          c.arcTo(x + w, y, x + w, y + h, rr);
+          c.arcTo(x + w, y + h, x, y + h, rr);
+          c.arcTo(x, y + h, x, y, rr);
+          c.arcTo(x, y, x + w, y, rr);
+          c.closePath();
+        }
+
+        function drawPillTag(c, text, cx, cy, textColor, borderColor, align = "center") {
+          c.save();
+          c.font = '800 12px "Consolas", "Microsoft YaHei", monospace';
+          const tw = c.measureText(text).width;
+          const pw = tw + 12;
+          const ph = 20;
+          const bx = align === "left" ? cx : align === "right" ? cx - pw : cx - pw * 0.5;
+          const by = cy - ph * 0.5;
+          c.fillStyle = "rgba(9, 13, 26, 0.88)";
+          c.strokeStyle = borderColor;
+          c.lineWidth = 1.5;
+          roundRectPath(c, bx, by, pw, ph, 6);
+          c.fill();
+          c.stroke();
+          c.fillStyle = textColor;
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText(text, bx + pw * 0.5, cy + 0.5);
+          c.restore();
+        }
+
+        function resizeCanvas() {
+          const parent = canvas.parentElement;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(1, parent.clientWidth);
+          const h = Math.max(1, parent.clientHeight);
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function draw() {
+          const r = getPlotRect();
+          const { w, h, x0, y0, pw, ph } = r;
+
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, y0);
+          skyGrad.addColorStop(0, "#0c1938");
+          skyGrad.addColorStop(0.55, "#152952");
+          skyGrad.addColorStop(1, "#1e3a5f");
+          ctx.fillStyle = skyGrad;
+          ctx.fillRect(0, 0, w, y0);
+
+          const floorGrad = ctx.createLinearGradient(0, y0, 0, h);
+          floorGrad.addColorStop(0, "#1e293b");
+          floorGrad.addColorStop(1, "#0f172a");
+          ctx.fillStyle = floorGrad;
+          ctx.fillRect(0, y0, w, h - y0);
+
+          ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
+          for (let bx = x0; bx < w - 20; bx += 68) {
+            const bh = 22 + ((bx * 37) % 38);
+            ctx.fillRect(bx, y0 - bh, 46, bh);
+          }
+
+          // 坐标网格
+          const xStep = state.xMax <= 30 ? 5 : 10;
+          const yStep = state.yMax <= 25 ? 5 : 10;
+          ctx.save();
+          for (let gx = 0; gx <= state.xMax; gx += xStep) {
+            const p = worldToScreen(gx, 0);
+            ctx.beginPath();
+            ctx.moveTo(p.sx, y0 - ph);
+            ctx.lineTo(p.sx, y0);
+            ctx.strokeStyle = gx === 0 ? "rgba(226,232,240,0.85)" : "rgba(148, 163, 184, 0.18)";
+            ctx.lineWidth = gx === 0 ? 2 : 1;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(p.sx, y0);
+            ctx.lineTo(p.sx, y0 + 6);
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = '700 11px "Consolas", monospace';
+            ctx.textAlign = "center";
+            ctx.fillText(String(gx), p.sx, y0 + 19);
+          }
+
+          for (let gy = 0; gy <= state.yMax; gy += yStep) {
+            const p = worldToScreen(0, gy);
+            ctx.beginPath();
+            ctx.moveTo(x0, p.sy);
+            ctx.lineTo(x0 + pw, p.sy);
+            ctx.strokeStyle = gy === 0 ? "rgba(226,232,240,0.9)" : "rgba(148, 163, 184, 0.18)";
+            ctx.lineWidth = gy === 0 ? 2 : 1;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x0 - 6, p.sy);
+            ctx.lineTo(x0, p.sy);
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = '700 11px "Consolas", monospace';
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            ctx.fillText(String(gy), x0 - 10, p.sy);
+          }
+
+          ctx.fillStyle = "#e2e8f0";
+          ctx.beginPath();
+          ctx.moveTo(x0 + pw + 8, y0);
+          ctx.lineTo(x0 + pw - 2, y0 - 5);
+          ctx.lineTo(x0 + pw - 2, y0 + 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.font = '700 12px "Microsoft YaHei", sans-serif';
+          ctx.textAlign = "right";
+          ctx.textBaseline = "alphabetic";
+          ctx.fillText("x / m", x0 + pw + 4, y0 + 36);
+
+          ctx.beginPath();
+          ctx.moveTo(x0, y0 - ph - 10);
+          ctx.lineTo(x0 - 5, y0 - ph);
+          ctx.lineTo(x0 + 5, y0 - ph);
+          ctx.closePath();
+          ctx.fill();
+          ctx.textAlign = "left";
+          ctx.fillText("y / m", x0 + 8, y0 - ph - 2);
+          ctx.restore();
+
+          if (!state.q) return;
+
+          const heliPt = worldToScreen(0, state.height);
+          const hoopPt = worldToScreen(state.hoopX, 0);
+
+          // 高度高对比标注胶囊
+          const hText = state.q.adjust === "height" ? `h=${state.height.toFixed(1)}m` : `h=${state.q.hLabel}`;
+          drawPillTag(ctx, hText, x0 + 12, heliPt.sy + 20, "#7dd3fc", "rgba(56, 189, 248, 0.75)", "left");
+
+          // 进框容错带 ±0.5m
+          const tolLeft = worldToScreen(state.hoopX - TOLERANCE, 0).sx;
+          const tolRight = worldToScreen(state.hoopX + TOLERANCE, 0).sx;
+          const tolW = Math.max(10, tolRight - tolLeft);
+          ctx.save();
+          ctx.fillStyle = "rgba(52, 211, 153, 0.24)";
+          ctx.fillRect(tolLeft, y0 - 6, tolW, 12);
+          ctx.strokeStyle = "rgba(52, 211, 153, 0.85)";
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(tolLeft, y0 - 6, tolW, 12);
+          ctx.restore();
+
+          drawHoop(hoopPt.sx, hoopPt.sy, r);
+
+          // 轨迹与频闪点
+          if (state.trail.length > 1) {
+            ctx.save();
+            ctx.beginPath();
+            state.trail.forEach((pt, idx) => {
+              const sp = worldToScreen(pt.x, pt.y);
+              if (idx === 0) ctx.moveTo(sp.sx, sp.sy);
+              else ctx.lineTo(sp.sx, sp.sy);
+            });
+            ctx.strokeStyle = "rgba(253, 185, 39, 0.88)";
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 4]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            state.strobePoints.forEach((pt) => {
+              const sp = worldToScreen(pt.x, pt.y);
+              ctx.fillStyle = "#fde047";
+              ctx.beginPath();
+              ctx.arc(sp.sx, sp.sy, 3.2, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            ctx.restore();
+          }
+
+          drawHelicopterAndKobe(heliPt.sx, heliPt.sy);
+          if (state.simPhase === "ready") drawVelocityArrow(heliPt.sx, heliPt.sy);
+
+          const ballPt = worldToScreen(state.ball.x, state.ball.y);
+          drawBasketball(ballPt.sx, ballPt.sy, 9.5, state.ball.rot);
+
+          state.particles.forEach((p) => {
+            const sp = worldToScreen(p.x, p.y);
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(sp.sx, sp.sy, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+        }
+
+        function drawHelicopterAndKobe(sx, sy) {
+          const isEditable = state.q && state.q.adjust === "height" && state.simPhase === "ready";
+          const bob = state.dragging === "height" ? 0 : Math.sin(state.hoverPhase) * 2.2;
+          const hx = sx - 16;
+          const hy = sy - 22 + bob;
+
+          ctx.save();
+          if (isEditable) {
+            const active = state.dragging === "height" || state.hoverTarget === "height";
+            ctx.strokeStyle = active ? "#fdb927" : "rgba(56, 189, 248, 0.9)";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.arc(hx + 2, hy, 34, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const pillW = 62;
+            const pillH = 19;
+            ctx.fillStyle = active ? "#fdb927" : "rgba(56, 189, 248, 0.94)";
+            roundRectPath(ctx, hx + 2 - pillW / 2, hy - 44, pillW, pillH, 9);
+            ctx.fill();
+            ctx.fillStyle = "#090d1a";
+            ctx.font = '800 10.5px "Microsoft YaHei", sans-serif';
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("↕ 拖高度", hx + 2, hy - 44 + pillH / 2);
+          }
+
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(sx - 7, sy); ctx.lineTo(sx + 7, sy);
+          ctx.moveTo(sx, sy - 7); ctx.lineTo(sx, sy + 7);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(hx - 20, hy + 20); ctx.lineTo(hx + 22, hy + 20);
+          ctx.moveTo(hx - 10, hy + 13); ctx.lineTo(hx - 12, hy + 20);
+          ctx.moveTo(hx + 10, hy + 13); ctx.lineTo(hx + 12, hy + 20);
+          ctx.stroke();
+
+          ctx.fillStyle = "#552583";
+          ctx.beginPath();
+          ctx.moveTo(hx - 16, hy - 3);
+          ctx.lineTo(hx - 44, hy - 8);
+          ctx.lineTo(hx - 44, hy - 2);
+          ctx.lineTo(hx - 16, hy + 5);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#fdb927";
+          ctx.beginPath();
+          ctx.moveTo(hx - 44, hy - 8);
+          ctx.lineTo(hx - 50, hy - 18);
+          ctx.lineTo(hx - 40, hy - 16);
+          ctx.lineTo(hx - 39, hy - 5);
+          ctx.closePath();
+          ctx.fill();
+
+          const trLen = 7 * Math.cos(state.rotorAngle * 1.4);
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(hx - 45, hy - 11 - trLen);
+          ctx.lineTo(hx - 45, hy - 11 + trLen);
+          ctx.stroke();
+
+          ctx.fillStyle = "#552583";
+          ctx.beginPath();
+          ctx.ellipse(hx + 2, hy + 1, 24, 14, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#fdb927";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = "#38bdf8";
+          ctx.globalAlpha = 0.8;
+          ctx.beginPath();
+          ctx.ellipse(hx + 14, hy - 2, 10, 8, -0.2, -Math.PI / 2, Math.PI / 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = "#1e1b4b";
+          ctx.fillRect(hx - 4, hy - 6, 13, 14);
+          ctx.fillStyle = "#8d5524";
+          ctx.beginPath();
+          ctx.arc(hx + 4, hy - 1, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#fdb927";
+          ctx.fillRect(hx, hy + 3, 9, 9);
+          ctx.fillStyle = "#552583";
+          ctx.font = "800 7px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("24", hx + 4.5, hy + 10);
+          ctx.strokeStyle = "#8d5524";
+          ctx.lineWidth = 2.8;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(hx + 8, hy + 5);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(hx + 2, hy - 13);
+          ctx.lineTo(hx + 2, hy - 21);
+          ctx.stroke();
+
+          const bladeSpan = 34 * Math.abs(Math.cos(state.rotorAngle)) + 10;
+          ctx.strokeStyle = "#f8fafc";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(hx + 2 - bladeSpan, hy - 21);
+          ctx.lineTo(hx + 2 + bladeSpan, hy - 21);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function drawVelocityArrow(sx, sy) {
+          const isEditable = state.q && state.q.adjust === "vel";
+          const arrowLen = Math.min(VEL_MAX_PX, Math.max(VEL_MIN_PX, state.v0 * VEL_PX_PER_MS));
+          const ex = sx + arrowLen;
+          const ey = sy;
+
+          ctx.save();
+          ctx.strokeStyle = isEditable ? "#fdb927" : "#94a3b8";
+          ctx.lineWidth = isEditable ? 3.5 : 2.5;
+          ctx.beginPath();
+          ctx.moveTo(sx + 10, sy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+
+          ctx.fillStyle = isEditable ? "#fdb927" : "#94a3b8";
+          ctx.beginPath();
+          ctx.moveTo(ex + 9, ey);
+          ctx.lineTo(ex - 2, ey - 6);
+          ctx.lineTo(ex - 2, ey + 6);
+          ctx.closePath();
+          ctx.fill();
+
+          if (isEditable) {
+            ctx.beginPath();
+            ctx.arc(ex + 2, ey, state.dragging === "vel" || state.hoverTarget === "vel" ? 10 : 7, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(253, 185, 39, 0.28)";
+            ctx.fill();
+            ctx.strokeStyle = "#fdb927";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+
+          const vText = state.q.adjust === "vel" ? `v₀=${state.v0.toFixed(1)}m/s` : `v₀=${state.q.v0Label}`;
+          drawPillTag(
+            ctx,
+            vText,
+            sx + 18,
+            sy - 18,
+            isEditable ? "#fde047" : "#e2e8f0",
+            isEditable ? "rgba(253, 185, 39, 0.8)" : "rgba(148, 163, 184, 0.55)",
+            "left"
+          );
+          ctx.restore();
+        }
+
+        function drawHoop(sx, sy, r) {
+          const isEditable = state.q && state.q.adjust === "hoop";
+          const rimHalf = Math.max(12, (TOLERANCE / state.xMax) * r.pw * 0.9);
+          const poleX = sx + rimHalf + 9;
+          const baseY = r.h - 10;
+
+          ctx.save();
+          ctx.strokeStyle = isEditable ? "rgba(52, 211, 153, 0.65)" : "rgba(148, 163, 184, 0.4)";
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx, sy - 26);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(poleX, sy - 24);
+          ctx.lineTo(poleX, baseY);
+          ctx.stroke();
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(poleX - 10, baseY - 6, 20, 6);
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.strokeStyle = "#ef4444";
+          ctx.lineWidth = 2;
+          ctx.fillRect(poleX - 5, sy - 28, 6, 32);
+          ctx.strokeRect(poleX - 5, sy - 28, 6, 32);
+
+          const swishOffset = Math.sin(state.netSwish * Math.PI * 4) * state.netSwish * 7;
+          ctx.strokeStyle = "rgba(241, 245, 249, 0.85)";
+          ctx.lineWidth = 1.4;
+          const netH = 22;
+          ctx.beginPath();
+          ctx.moveTo(sx - rimHalf + 2, sy + 2);
+          ctx.lineTo(sx - rimHalf * 0.55 + swishOffset, sy + netH);
+          ctx.lineTo(sx + rimHalf * 0.55 + swishOffset, sy + netH);
+          ctx.lineTo(sx + rimHalf - 2, sy + 2);
+          ctx.moveTo(sx - rimHalf * 0.5, sy + 2);
+          ctx.lineTo(sx + rimHalf * 0.3 + swishOffset, sy + netH);
+          ctx.moveTo(sx + rimHalf * 0.5, sy + 2);
+          ctx.lineTo(sx - rimHalf * 0.3 + swishOffset, sy + netH);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#f97316";
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(sx - rimHalf, sy);
+          ctx.lineTo(sx + rimHalf, sy);
+          ctx.stroke();
+
+          if (isEditable) {
+            const active = state.dragging === "hoop" || state.hoverTarget === "hoop";
+            ctx.fillStyle = active ? "#fdb927" : "rgba(16, 185, 129, 0.94)";
+            const pillW = 64;
+            const pillH = 20;
+            roundRectPath(ctx, sx - pillW / 2, sy + 28, pillW, pillH, 10);
+            ctx.fill();
+            ctx.fillStyle = "#090d1a";
+            ctx.font = '800 10.5px "Microsoft YaHei", sans-serif';
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("← 拖动 →", sx, sy + 28 + pillH / 2);
+          }
+
+          const label = state.q.adjust === "hoop" ? `x=${state.hoopX.toFixed(1)}m` : `x=${state.q.hoopLabel}`;
+          drawPillTag(
+            ctx,
+            label,
+            sx,
+            sy - 40,
+            isEditable ? "#6ee7b7" : "#f1f5f9",
+            isEditable ? "rgba(52, 211, 153, 0.8)" : "rgba(148, 163, 184, 0.55)",
+            "center"
+          );
+          ctx.restore();
+        }
+
+        function drawBasketball(sx, sy, radius, rot) {
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(rot);
+
+          const grad = ctx.createRadialGradient(-3, -3, 1, 0, 0, radius);
+          grad.addColorStop(0, "#fb923c");
+          grad.addColorStop(0.7, "#ea580c");
+          grad.addColorStop(1, "#9a3412");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#1c1917";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-radius, 0); ctx.lineTo(radius, 0);
+          ctx.moveTo(0, -radius); ctx.lineTo(0, radius);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(-radius * 0.72, 0, radius * 0.65, -0.8, 0.8);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(radius * 0.72, 0, radius * 0.65, Math.PI - 0.8, Math.PI + 0.8);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function loop(now) {
+          const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+          lastFrameTime = now;
+          update(dt);
+          draw();
+          requestAnimationFrame(loop);
+        }
+
+        // ======================== 画布直接拖拽交互 ========================
+        function getCanvasPointer(e) {
+          const rect = canvas.getBoundingClientRect();
+          return { sx: e.clientX - rect.left, sy: e.clientY - rect.top };
+        }
+
+        function hitTestControls(sx, sy) {
+          if (!state.q || state.simPhase !== "ready") return null;
+          if (state.mode === "timed" && !state.timedActive) return null;
+
+          if (state.q.adjust === "hoop") {
+            const hp = worldToScreen(state.hoopX, 0);
+            if (Math.abs(sx - hp.sx) <= 44 && sy >= hp.sy - 36 && sy <= hp.sy + 58) return "hoop";
+          } else if (state.q.adjust === "vel") {
+            const heliPt = worldToScreen(0, state.height);
+            const arrowLen = Math.min(VEL_MAX_PX, Math.max(VEL_MIN_PX, state.v0 * VEL_PX_PER_MS));
+            if (Math.hypot(sx - (heliPt.sx + arrowLen), sy - heliPt.sy) <= 28) return "vel";
+          } else if (state.q.adjust === "height") {
+            const heliPt = worldToScreen(0, state.height);
+            if (Math.abs(sx - (heliPt.sx - 14)) <= 55 && Math.abs(sy - (heliPt.sy - 20)) <= 50) return "height";
+          }
+          return null;
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+          ensureAudio();
+          const { sx, sy } = getCanvasPointer(e);
+          const hit = hitTestControls(sx, sy);
+          if (hit) {
+            state.dragging = hit;
+            canvas.setPointerCapture(e.pointerId);
+            canvas.style.cursor = hit === "height" ? "ns-resize" : "grabbing";
+          }
+        });
+
+        canvas.addEventListener("pointermove", (e) => {
+          const { sx, sy } = getCanvasPointer(e);
+          if (state.dragging === "hoop") {
+            const { wx } = screenToWorld(sx, sy);
+            state.hoopX = Math.round(Math.max(2, Math.min(state.xMax - 2, wx)) * 10) / 10;
+            syncControlsUI();
+          } else if (state.dragging === "vel") {
+            const heliPt = worldToScreen(0, state.height);
+            const pxLen = Math.max(8, Math.min(VEL_MAX_PX, sx - heliPt.sx));
+            state.v0 = Math.round(Math.max(2, Math.min(35, pxLen / VEL_PX_PER_MS)) * 10) / 10;
+            syncControlsUI();
+          } else if (state.dragging === "height") {
+            const { wy } = screenToWorld(sx, sy + 18);
+            state.height = Math.round(Math.max(2, Math.min(state.yMax - 2, wy)) * 10) / 10;
+            syncControlsUI();
+          } else {
+            const hit = hitTestControls(sx, sy);
+            state.hoverTarget = hit;
+            canvas.style.cursor = hit === "height" ? "ns-resize" : hit ? "grab" : "default";
+          }
+        });
+
+        function endDrag(e) {
+          if (state.dragging) {
+            state.dragging = null;
+            canvas.style.cursor = "default";
+            try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+          }
+        }
+        canvas.addEventListener("pointerup", endDrag);
+        canvas.addEventListener("pointercancel", endDrag);
+
+        // ======================== 控件事件与键盘防劫持 ========================
+        btnModeCampaign.addEventListener("click", () => { blurActiveControl(); switchMode("campaign"); });
+        btnModeTimed.addEventListener("click", () => { blurActiveControl(); switchMode("timed"); });
+
+        btnDiffEasy.addEventListener("click", () => { blurActiveControl(); setTimedDifficulty("easy"); });
+        btnDiffMedium.addEventListener("click", () => { blurActiveControl(); setTimedDifficulty("medium"); });
+        btnDiffHard.addEventListener("click", () => { blurActiveControl(); setTimedDifficulty("hard"); });
+        btnStartTimed.addEventListener("click", () => { blurActiveControl(); startTimedChallenge(); });
+        btnOverlayStart.addEventListener("click", () => { blurActiveControl(); startTimedChallenge(); });
+        btnPlayAgainTimed.addEventListener("click", () => { blurActiveControl(); startTimedChallenge(); });
+        btnSwitchCampaign.addEventListener("click", () => { blurActiveControl(); switchMode("campaign"); });
+
+        function restartCampaign() {
+          blurActiveControl();
+          state.levelIndex = 0;
+          state.levelStars.fill(0);
+          state.attemptsThisLevel = 0;
+          campaignVictoryModal.classList.add("hidden");
+          loadQuestion(CAMPAIGN_LEVELS[0]);
+          renderCampaignPills();
+        }
+        btnRestartCampaign.addEventListener("click", restartCampaign);
+        btnReplayAll.addEventListener("click", restartCampaign);
+
+        btnGoTimedHard.addEventListener("click", () => {
+          blurActiveControl();
+          campaignVictoryModal.classList.add("hidden");
+          switchMode("timed");
+          setTimedDifficulty("hard");
+        });
+
+        btnSpeed.addEventListener("click", () => {
+          blurActiveControl();
+          const speeds = [1.0, 1.5, 2.2];
+          state.speedMult = speeds[(speeds.indexOf(state.speedMult) + 1) % speeds.length];
+          btnSpeed.textContent = `⚡ ${state.speedMult}×`;
+        });
+
+        btnSound.addEventListener("click", () => {
+          blurActiveControl();
+          soundEnabled = !soundEnabled;
+          btnSound.textContent = soundEnabled ? "🔊" : "🔇";
+        });
+
+        btnHint.addEventListener("click", () => { blurActiveControl(); hintModal.classList.remove("hidden"); });
+        btnCloseHint.addEventListener("click", () => hintModal.classList.add("hidden"));
+        btnGotItHint.addEventListener("click", () => hintModal.classList.add("hidden"));
+        hintModal.addEventListener("click", (e) => {
+          if (e.target === hintModal) hintModal.classList.add("hidden");
+        });
+
+        sliderActiveVal.addEventListener("input", () => {
+          if (state.simPhase !== "ready") return;
+          const v = parseFloat(sliderActiveVal.value);
+          if (!Number.isNaN(v)) setActiveParamValue(v);
+        });
+        sliderActiveVal.addEventListener("change", blurActiveControl);
+
+        inputActiveVal.addEventListener("input", () => {
+          if (state.simPhase !== "ready") return;
+          const v = parseFloat(inputActiveVal.value);
+          if (!Number.isNaN(v)) setActiveParamValue(v);
+        });
+        inputActiveVal.addEventListener("blur", syncControlsUI);
+
+        nudgeBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            blurActiveControl();
+            if (state.simPhase !== "ready" || !state.q) return;
+            if (state.mode === "timed" && !state.timedActive) return;
+            const meta = getActiveRangeMeta();
+            const delta = parseFloat(btn.dataset.nudge);
+            setActiveParamValue(meta.val + delta);
+          });
+        });
+
+        btnLaunch.addEventListener("click", () => { blurActiveControl(); launchBall(); });
+        btnNext.addEventListener("click", () => { blurActiveControl(); goNextQuestion(); });
+        btnResetBall.addEventListener("click", () => {
+          blurActiveControl();
+          if (!state.q) return;
+          resetBallToHeli();
+          hideFeedback();
+          btnNext.classList.add("hidden");
+          syncControlsUI();
+        });
+
+        window.addEventListener("keydown", (e) => {
+          if (document.activeElement === inputActiveVal) {
+            if (e.key === "Enter") {
+              inputActiveVal.blur();
+              launchBall();
+            }
+            return;
+          }
+          if (e.code === "Space") {
+            e.preventDefault();
+            blurActiveControl();
+            if (!e.repeat) launchBall();
+          } else if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+            if (state.simPhase !== "ready" || !state.q) return;
+            if (state.mode === "timed" && !state.timedActive) return;
+            e.preventDefault();
+            blurActiveControl();
+            const step = e.shiftKey ? 1 : 0.1;
+            const dir = (e.key === "ArrowRight" || e.key === "ArrowUp") ? 1 : -1;
+            const meta = getActiveRangeMeta();
+            setActiveParamValue(meta.val + dir * step);
+          }
+        });
+
+        window.addEventListener("resize", resizeCanvas);
+        window.addEventListener("load", () => {
+          resizeCanvas();
+          switchMode("campaign");
+          lastFrameTime = performance.now();
+          requestAnimationFrame(loop);
+        });
+      })();
+    }
+  </script>
+</body>
+</html>

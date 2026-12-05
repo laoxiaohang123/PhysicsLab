@@ -1,0 +1,2965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高中物理运动学实验室 · 双车追及与刹车避撞仿真</title>
+  <style>
+    /* ============================================================
+       全局样式设计：明亮高对比白天教室投屏风
+       无需任何外部字体或CSS框架，全部原生样式与系统等宽数字
+       ============================================================ */
+    :root {
+      --bg-app: #eef3f9;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      /* 甲车蓝色系 */
+      --car-a: #1d4ed8;
+      --car-a-light: #eff6ff;
+      --car-a-border: #93c5fd;
+
+      /* 乙车红色系 */
+      --car-b: #dc2626;
+      --car-b-light: #fef2f2;
+      --car-b-border: #fca5a5;
+
+      /* 警示与安全色 */
+      --safe: #15803d;
+      --safe-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --accent: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-family: "Consolas", "Cascadia Mono", "SFMono-Regular", "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 整体纵向应用框架 */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 顶部控制栏 */
+    .top-bar {
+      height: 54px;
+      min-height: 54px;
+      background: var(--bg-panel);
+      border-bottom: 2px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.3px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: #1d4ed8;
+      border-color: #1e40af;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1e40af;
+      border-color: #1e3a8a;
+    }
+
+    .btn-primary.paused-look {
+      background: #15803d;
+      border-color: #166534;
+    }
+
+    .btn-primary.paused-look:hover {
+      background: #166534;
+    }
+
+    .btn-warning {
+      background: #ea580c;
+      border-color: #c2410c;
+      color: #ffffff;
+    }
+
+    .btn-warning:hover {
+      background: #c2410c;
+    }
+
+    .btn-seg {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-seg:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-seg.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    /* 主体三栏布局 */
+    .main-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: clamp(245px, 19.5vw, 285px) 1fr clamp(255px, 20.5vw, 300px);
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-scroll {
+      overflow-y: auto;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .panel-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+
+    /* 经典教材情景网格 */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .preset-btn {
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+
+    .preset-btn.active {
+      border-color: #1d4ed8;
+      background: #dbeafe;
+      box-shadow: inset 0 0 0 1px #1d4ed8;
+    }
+
+    .preset-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* 参数滑块与合并操控卡片 */
+    .param-box {
+      background: var(--bg-subtle);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 9px;
+    }
+
+    .param-box.box-a {
+      background: var(--car-a-light);
+      border-color: var(--car-a-border);
+    }
+
+    .param-box.box-b {
+      background: var(--car-b-light);
+      border-color: var(--car-b-border);
+    }
+
+    .car-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1.5px solid rgba(15, 23, 42, 0.08);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .car-box-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .param-row {
+      margin-bottom: 6px;
+    }
+
+    .param-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .param-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1px;
+    }
+
+    .param-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .param-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .box-a .param-val { color: var(--car-a); }
+    .box-b .param-val { color: var(--car-b); }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      accent-color: #0f172a;
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    .box-a input[type="range"] { accent-color: var(--car-a); }
+    .box-b input[type="range"] { accent-color: var(--car-b); }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px;
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .checkbox-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: #1d4ed8;
+      cursor: pointer;
+    }
+
+    .car-key-divider {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1.5px dashed rgba(15, 23, 42, 0.14);
+    }
+
+    .key-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+    }
+
+    .key-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      border-radius: 7px;
+      padding: 5px 2px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.1s ease;
+    }
+
+    .key-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .key-btn kbd {
+      display: inline-block;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 10.5px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      margin-right: 2px;
+      font-family: "Consolas", monospace;
+    }
+
+    .key-btn.active-accel {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+      box-shadow: 0 0 0 1px #16a34a;
+    }
+
+    .key-btn.active-brake {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+      box-shadow: 0 0 0 1px #dc2626;
+    }
+
+    .key-btn.active-coast {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1e3a8a;
+      box-shadow: 0 0 0 1px #2563eb;
+    }
+
+    /* 中间仿真与图像区域 */
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .sim-stage {
+      flex: 1 1 64%;
+      min-height: 180px;
+      position: relative;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .sim-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 舞台角标提示（仅保留右上角简洁参考系标尺） */
+    .stage-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .stage-pill {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 追尾事故弹窗（仅冻结碰撞时弹出，允许收起查看现场） */
+    .collision-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+
+    .collision-modal.visible {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border: 3px solid #dc2626;
+      border-radius: 14px;
+      padding: 18px 22px;
+      max-width: 470px;
+      width: 100%;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.35);
+      text-align: center;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1.5px solid #fca5a5;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #b91c1c;
+      margin: 0 0 6px;
+    }
+
+    .modal-sub {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0 0 12px;
+      font-weight: 600;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .modal-stat-item {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+
+    .modal-stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .modal-stat-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* 可折叠图像面板 */
+    .graph-panel {
+      flex: 0 0 36%;
+      min-height: 170px;
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: flex-basis 0.15s ease;
+    }
+
+    .graph-panel.collapsed {
+      display: none;
+    }
+
+    .graph-header {
+      height: 36px;
+      min-height: 36px;
+      background: var(--bg-subtle);
+      border-bottom: 1.5px solid #e2e8f0;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .graph-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .graph-tab {
+      border: 1.5px solid transparent;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .graph-tab.active {
+      background: #ffffff;
+      border-color: var(--border);
+      color: var(--text-main);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    .graph-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-line {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    .graph-body {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+
+    .graph-body canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 右侧集中式大字实时数据面板 */
+    .telemetry-scroll {
+      overflow-y: auto;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* 顶部核心 KPI 集成卡（时间 + 状态 + 安全距离 + 辅助极值） */
+    .kpi-hero {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #16a34a;
+      background: var(--safe-bg);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: all 0.15s ease;
+    }
+
+    .kpi-hero.warn {
+      border-color: #d97706;
+      background: var(--warn-bg);
+    }
+
+    .kpi-hero.danger {
+      border-color: #dc2626;
+      background: var(--danger-bg);
+    }
+
+    .kpi-time-bar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-time-left {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+
+    .time-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    .time-val {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .status-pill-big {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1.5px solid #334155;
+      white-space: nowrap;
+    }
+
+    .status-pill-big.running { color: #4ade80; border-color: #16a34a; }
+    .status-pill-big.paused { color: #fbbf24; border-color: #d97706; }
+    .status-pill-big.collided { background: #dc2626; color: #ffffff; border-color: #ef4444; }
+
+    .kpi-gap-body {
+      padding: 9px 11px;
+    }
+
+    .gap-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .gap-badge-chip {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--safe);
+    }
+
+    .kpi-hero.warn .gap-badge-chip { color: var(--warn); }
+    .kpi-hero.danger .gap-badge-chip { color: var(--danger); }
+
+    .gap-main-val {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 3px 0 6px;
+      color: var(--safe);
+    }
+
+    .kpi-hero.warn .gap-main-val { color: var(--warn); }
+    .kpi-hero.danger .gap-main-val { color: var(--danger); }
+
+    .kpi-sub-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding-top: 7px;
+      border-top: 1.5px dashed rgba(15, 23, 42, 0.16);
+    }
+
+    .kpi-sub-item {
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 6px;
+      padding: 4px 5px;
+      text-align: center;
+    }
+
+    .kpi-sub-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-sub-val {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-top: 1px;
+    }
+
+    /* 甲乙双列同排对比表 */
+    .compare-table {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .compare-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 1fr;
+      align-items: center;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .compare-row:last-child {
+      border-bottom: none;
+    }
+
+    .compare-head {
+      background: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+
+    .compare-cell {
+      padding: 8px 6px;
+      text-align: center;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .compare-cell:last-child {
+      border-right: none;
+    }
+
+    .compare-label {
+      text-align: left;
+      padding-left: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      background: #f8fafc;
+    }
+
+    .col-a {
+      color: var(--car-a);
+      background: rgba(239, 246, 255, 0.45);
+    }
+
+    .col-b {
+      color: var(--car-b);
+      background: rgba(254, 242, 242, 0.45);
+    }
+
+    .compare-head .col-a { background: #dbeafe; }
+    .compare-head .col-b { background: #fee2e2; }
+
+    .compare-num {
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .car-state-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid var(--car-a-border);
+      color: var(--car-a);
+    }
+
+    .col-b .car-state-badge {
+      border-color: var(--car-b-border);
+      color: var(--car-b);
+    }
+
+    .car-state-badge.collided {
+      background: #dc2626;
+      border-color: #b91c1c;
+      color: #ffffff;
+    }
+
+    /* 极简一行解析验算 */
+    .formula-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 7px 8px;
+      font-size: 12.5px;
+      text-align: center;
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    @media (max-width: 1080px) {
+      html, body {
+        overflow: auto;
+        height: auto;
+      }
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .sim-stage {
+        min-height: 360px;
+      }
+      .graph-panel {
+        min-height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部全局工具栏 -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-title">双车追及与避撞</span>
+      </div>
+
+      <div class="toolbar">
+        <button id="btnToggleRun" class="btn btn-primary paused-look" title="快捷键 P">
+          ▶ 开始 (P)
+        </button>
+        <button id="btnReset" class="btn" title="快捷键 R">
+          ↺ 重置 (R)
+        </button>
+
+        <div class="tool-group" title="仿真倍速">
+          <button class="btn-seg speed-btn" data-speed="0.25">0.25×</button>
+          <button class="btn-seg speed-btn" data-speed="0.5">0.5×</button>
+          <button class="btn-seg speed-btn active" data-speed="1">1×</button>
+        </div>
+
+        <div class="tool-group" title="观察参考系">
+          <button class="btn-seg frame-btn active" data-frame="ground">地面系</button>
+          <button class="btn-seg frame-btn" data-frame="carA">甲车系</button>
+        </div>
+
+        <button id="btnToggleGraph" class="btn">
+          隐藏图像
+        </button>
+      </div>
+    </header>
+
+    <!-- 主体三栏：左参数与操控 · 中仿真与图像 · 右集中数据对比面板 -->
+    <main class="main-grid">
+      <!-- 左侧面板 -->
+      <aside class="panel">
+        <div class="panel-scroll">
+          <div class="preset-grid">
+            <button class="preset-btn active" data-preset="uniformChase" title="d₀=40m, v甲=10m/s, v乙=20m/s, a=0 (4s追尾)">
+              <span class="preset-name">高速追低速</span>
+            </button>
+            <button class="preset-btn" data-preset="safeBrake" title="d₀=30m, v甲=10m/s, v乙=20m/s, a乙=-2m/s² (共速距5m安全)">
+              <span class="preset-name">刹车避险</span>
+            </button>
+            <button class="preset-btn" data-preset="criticalTouch" title="d₀=25m, v甲=10m/s, v乙=20m/s, a乙=-2m/s² (共速刚好d=0)">
+              <span class="preset-name">临界擦碰</span>
+            </button>
+            <button class="preset-btn" data-preset="accelChase" title="d₀=50m, v甲=10m/s, v乙=10m/s, a乙=+4m/s² (5s追尾)">
+              <span class="preset-name">加速追尾</span>
+            </button>
+          </div>
+
+          <div class="param-box">
+            <div class="param-row">
+              <div class="param-header">
+                <span class="param-label">初始车距 d₀</span>
+                <span class="param-val num" id="valInitGap">40 m</span>
+              </div>
+              <input id="sliderInitGap" type="range" min="5" max="100" step="1" value="40" />
+            </div>
+          </div>
+
+          <div class="param-box box-a">
+            <div class="car-box-head">
+              <span style="color:var(--car-a);">甲 · 前车（蓝）</span>
+              <span class="car-box-tag num" id="lblPresetMagA">档位 ±2.0</span>
+            </div>
+            <div class="param-row">
+              <div class="param-header">
+                <span class="param-label" style="color:var(--car-a);">初速度 v甲₀</span>
+                <span class="param-val num" id="valVA0">10.0 m/s</span>
+              </div>
+              <input id="sliderVA0" type="range" min="0" max="30" step="0.5" value="10" />
+            </div>
+            <div class="param-row">
+              <div class="param-header">
+                <span class="param-label" style="color:var(--car-a);">加速度 a甲</span>
+                <span class="param-val num" id="valAA">0.0 m/s²</span>
+              </div>
+              <input id="sliderAA" type="range" min="-6" max="6" step="0.5" value="0" />
+            </div>
+            <div class="car-key-divider">
+              <div class="key-btn-row">
+                <button id="btnKeyAUp" class="key-btn"><kbd>W</kbd>油门</button>
+                <button id="btnKeyADown" class="key-btn"><kbd>S</kbd>刹车</button>
+                <button id="btnKeyACoast" class="key-btn active-coast"><kbd>Space</kbd>匀速</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="param-box box-b">
+            <div class="car-box-head">
+              <span style="color:var(--car-b);">乙 · 后车（红）</span>
+              <span class="car-box-tag num" id="lblPresetMagB">档位 ±2.0</span>
+            </div>
+            <div class="param-row">
+              <div class="param-header">
+                <span class="param-label" style="color:var(--car-b);">初速度 v乙₀</span>
+                <span class="param-val num" id="valVB0">20.0 m/s</span>
+              </div>
+              <input id="sliderVB0" type="range" min="0" max="35" step="0.5" value="20" />
+            </div>
+            <div class="param-row">
+              <div class="param-header">
+                <span class="param-label" style="color:var(--car-b);">加速度 a乙</span>
+                <span class="param-val num" id="valAB">0.0 m/s²</span>
+              </div>
+              <input id="sliderAB" type="range" min="-6" max="6" step="0.5" value="0" />
+            </div>
+            <div class="car-key-divider">
+              <div class="key-btn-row">
+                <button id="btnKeyBUp" class="key-btn"><kbd>↑</kbd>油门</button>
+                <button id="btnKeyBDown" class="key-btn"><kbd>↓</kbd>刹车</button>
+                <button id="btnKeyBCoast" class="key-btn active-coast"><kbd>0</kbd>匀速</button>
+              </div>
+            </div>
+          </div>
+
+          <label class="checkbox-row" title="勾选后按 R 重置将保留预设加速度并于 t=0 生效；未勾选则重置为匀速">
+            <input id="chkAutoApply" type="checkbox" />
+            <span>t=0 启用预设加速度</span>
+          </label>
+        </div>
+      </aside>
+
+      <!-- 中间公路仿真画布与可折叠解析图像 -->
+      <section class="center-col">
+        <div class="sim-stage" id="simStage">
+          <canvas id="roadCanvas"></canvas>
+
+          <div class="stage-overlay-top">
+            <div class="stage-pill num" id="stageScaleText">
+              地面系 · -- px/m
+            </div>
+          </div>
+
+          <!-- 追尾碰撞弹窗 -->
+          <div id="collisionModal" class="collision-modal">
+            <div class="modal-card">
+              <h2 class="modal-title">⚠ 追尾事故</h2>
+              <p class="modal-sub" id="modalSubText">撞击相对速度 0.00 m/s</p>
+              <div class="modal-stats">
+                <div class="modal-stat-item">
+                  <div class="modal-stat-label">时刻 t</div>
+                  <div class="modal-stat-val num" id="modalTime">0.00 s</div>
+                </div>
+                <div class="modal-stat-item">
+                  <div class="modal-stat-label">相对速度 Δv</div>
+                  <div class="modal-stat-val num" id="modalRelV">0.00 m/s</div>
+                </div>
+                <div class="modal-stat-item">
+                  <div class="modal-stat-label">甲 (x / v)</div>
+                  <div class="modal-stat-val num" id="modalCarA" style="color:var(--car-a);">0.00 m / 0.00 m/s</div>
+                </div>
+                <div class="modal-stat-item">
+                  <div class="modal-stat-label">乙 (x / v)</div>
+                  <div class="modal-stat-val num" id="modalCarB" style="color:var(--car-b);">0.00 m / 0.00 m/s</div>
+                </div>
+              </div>
+              <div class="modal-actions">
+                <button id="btnInspectScene" class="btn">查看现场</button>
+                <button id="btnModalReset" class="btn btn-warning">重置 (R)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 可折叠实时图像面板 -->
+        <div id="graphPanel" class="graph-panel">
+          <div class="graph-header">
+            <div class="graph-tabs">
+              <button class="graph-tab active" data-graph="vt" title="曲线间阴影面积差等于相对位移">v-t 速度图</button>
+              <button class="graph-tab" data-graph="xt" title="甲车尾与乙车头曲线交点即追尾">x-t 位置图</button>
+            </div>
+            <div class="graph-legend">
+              <span class="legend-item"><span class="legend-line" style="background:var(--car-a);"></span>甲</span>
+              <span class="legend-item"><span class="legend-line" style="background:var(--car-b);"></span>乙</span>
+              <span class="legend-item"><span class="legend-line" style="background:#d97706;"></span>共速</span>
+            </div>
+          </div>
+          <div class="graph-body">
+            <canvas id="graphCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧集中式大字实时数据面板 -->
+      <aside class="panel">
+        <div class="telemetry-scroll">
+          <div id="gapCard" class="kpi-hero">
+            <div class="kpi-time-bar">
+              <div class="kpi-time-left">
+                <span class="time-label">t</span>
+                <span class="time-val num" id="dispTime">0.00 s</span>
+              </div>
+              <span class="status-pill-big" id="dispGlobalStatus">待命</span>
+            </div>
+            <div class="kpi-gap-body">
+              <div class="gap-top">
+                <span>实时车距 d</span>
+                <span class="gap-badge-chip" id="dispGapBadge">安全</span>
+              </div>
+              <div class="gap-main-val num" id="dispGap">40.00 m</div>
+              <div class="kpi-sub-row">
+                <div class="kpi-sub-item">
+                  <div class="kpi-sub-label">Δv</div>
+                  <div class="kpi-sub-val num" id="dispRelV">+10.00</div>
+                </div>
+                <div class="kpi-sub-item">
+                  <div class="kpi-sub-label">最小距</div>
+                  <div class="kpi-sub-val num" id="dispMinGap">40.00 m</div>
+                </div>
+                <div class="kpi-sub-item">
+                  <div class="kpi-sub-label">共速</div>
+                  <div class="kpi-sub-val num" id="dispEqualSpeedTip">--</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 甲乙双列同排对比表 -->
+          <div class="compare-table">
+            <div class="compare-row compare-head">
+              <div class="compare-cell compare-label">物理量</div>
+              <div class="compare-cell col-a">甲 · 蓝</div>
+              <div class="compare-cell col-b">乙 · 红</div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-cell compare-label">状态</div>
+              <div class="compare-cell col-a"><span class="car-state-badge" id="dispStateA">匀速运动</span></div>
+              <div class="compare-cell col-b"><span class="car-state-badge" id="dispStateB">匀速运动</span></div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-cell compare-label">v (m/s)</div>
+              <div class="compare-cell col-a compare-num num" id="dispVA">10.00</div>
+              <div class="compare-cell col-b compare-num num" id="dispVB">20.00</div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-cell compare-label">a (m/s²)</div>
+              <div class="compare-cell col-a compare-num num" id="dispAA">0.00</div>
+              <div class="compare-cell col-b compare-num num" id="dispAB">0.00</div>
+            </div>
+            <div class="compare-row">
+              <div class="compare-cell compare-label">x (m)</div>
+              <div class="compare-cell col-a compare-num num" id="dispXA">0.00</div>
+              <div class="compare-cell col-b compare-num num" id="dispXB">0.00</div>
+            </div>
+          </div>
+
+          <div class="formula-box num" id="dispFormulaCheck">
+            d = 40.00 + 0.00 - 0.00 = 40.00
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+
+    // === PHYSICS_ENGINE_START ===
+    /**
+     * 严格高一物理匀变速直线运动解析引擎
+     * ------------------------------------------------------------
+     * 物理坐标系约定：
+     * 1. 平直公路向右为正方向。
+     * 2. 甲车在前，乙车在后；两车车长 CAR_LENGTH = 4.5 m。
+     * 3. 累计位移 xA(0) = 0, xB(0) = 0；
+     *    乙车车头世界位置：xBHead(t) = xB(t)
+     *    甲车车尾世界位置：xATail(t) = d0 + xA(t)
+     *    实时安全车距：    gap(t) = xATail(t) - xBHead(t) = d0 + xA(t) - xB(t)
+     * 4. 分段严格解析解：
+     *    v(t) = v_seg0 + a * (t - t_seg0)
+     *    x(t) = x_seg0 + v_seg0 * (t - t_seg0) + 0.5 * a * (t - t_seg0)^2
+     * 5. 刹车防倒车：速度减为 0 时精确截断分段，静止时刹车保持 a = 0, v = 0。
+     * 6. 追尾判定：求解二次方程 gap(t) = 0 在当前分段内的最小非负根，绝不穿透。
+     */
+    class PhysicsEngine {
+      static CAR_LENGTH = 4.5;
+      static EPS = 1e-10;
+
+      constructor(params = {}) {
+        this.reset(params);
+      }
+
+      /**
+       * 重置物理世界到 t = 0 待命状态
+       */
+      reset(params = {}) {
+        this.d0 = params.d0 !== undefined ? Number(params.d0) : 40;
+        this.vA0 = params.vA0 !== undefined ? Number(params.vA0) : 10;
+        this.vB0 = params.vB0 !== undefined ? Number(params.vB0) : 20;
+        const initAA = params.aA !== undefined ? Number(params.aA) : 0;
+        const initAB = params.aB !== undefined ? Number(params.aB) : 0;
+
+        this.t = 0;
+        this.status = "ready"; // 'ready' | 'running' | 'paused' | 'collided'
+
+        this.carA = {
+          segT0: 0,
+          segX0: 0,
+          segV0: this.vA0,
+          a: this.vA0 <= 1e-12 && initAA < 0 ? 0 : initAA,
+          x: 0,
+          v: this.vA0,
+          segments: []
+        };
+
+        this.carB = {
+          segT0: 0,
+          segX0: 0,
+          segV0: this.vB0,
+          a: this.vB0 <= 1e-12 && initAB < 0 ? 0 : initAB,
+          x: 0,
+          v: this.vB0,
+          segments: []
+        };
+
+        this.minGap = this.d0;
+        this.equalSpeedEvents = [];
+        this.collisionInfo = null;
+        this.stoppedEvents = [];
+
+        // 若初始车距 <= 0，立即判定已追尾
+        if (this.d0 <= 0) {
+          this.status = "collided";
+          this.minGap = 0;
+          this.collisionInfo = {
+            t: 0,
+            xA: 0,
+            xB: 0,
+            vA: this.vA0,
+            vB: this.vB0,
+            aA: this.carA.a,
+            aB: this.carB.a,
+            relV: this.vB0 - this.vA0
+          };
+        }
+      }
+
+      /**
+       * 解析公式评估车辆在当前分段内时刻 t 的精确瞬时位置与速度
+       * v = v0 + a * dt
+       * x = x0 + v0 * dt + 0.5 * a * dt^2
+       */
+      evalCar(car, t) {
+        const dt = t - car.segT0;
+        let v = car.segV0 + car.a * dt;
+        const x = car.segX0 + car.segV0 * dt + 0.5 * car.a * dt * dt;
+        if (v < 0 && v > -1e-9) {
+          v = 0;
+        }
+        return { x, v };
+      }
+
+      /**
+       * 获取实时安全间距：甲车车尾 - 乙车车头
+       */
+      getGap() {
+        if (this.status === "collided") return 0;
+        const g = this.d0 + this.carA.x - this.carB.x;
+        return g < 1e-10 ? 0 : g;
+      }
+
+      /**
+       * 获取某车在全局时间 t 的历史解析解（供 v-t / x-t 图像精确绘制）
+       */
+      evalCarAtHistory(car, queryT) {
+        for (let i = 0; i < car.segments.length; i++) {
+          const s = car.segments[i];
+          if (queryT <= s.t1 + 1e-12) {
+            const dt = Math.max(0, queryT - s.t0);
+            const v = Math.max(0, s.v0 + s.a * dt);
+            const x = s.x0 + s.v0 * dt + 0.5 * s.a * dt * dt;
+            return { x, v };
+          }
+        }
+        const dt = Math.max(0, queryT - car.segT0);
+        const v = Math.max(0, car.segV0 + car.a * dt);
+        const x = car.segX0 + car.segV0 * dt + 0.5 * car.a * dt * dt;
+        return { x, v };
+      }
+
+      /**
+       * 获取包括当前活动段在内的完整分段列表（不修改引擎状态）
+       */
+      getAllSegments(car) {
+        const list = car.segments.slice();
+        if (this.t > car.segT0 + 1e-12) {
+          list.push({
+            t0: car.segT0,
+            t1: this.t,
+            x0: car.segX0,
+            v0: car.segV0,
+            a: car.a
+          });
+        }
+        return list;
+      }
+
+      /**
+       * 瞬间切换加速度（速度连续，加速度瞬间跳变）
+       * 返回实际生效的加速度（若静止刹车则强制为 0）
+       */
+      setAcceleration(which, newA) {
+        if (this.status === "collided") return null;
+        const car = which === "A" ? this.carA : this.carB;
+        const cur = this.evalCar(car, this.t);
+        const curV = cur.v <= 1e-12 ? 0 : cur.v;
+
+        // 结算上一分段到当前时刻 this.t
+        if (this.t > car.segT0 + 1e-12) {
+          car.segments.push({
+            t0: car.segT0,
+            t1: this.t,
+            x0: car.segX0,
+            v0: car.segV0,
+            a: car.a
+          });
+        }
+
+        let effectiveA = Math.abs(newA) < 1e-12 ? 0 : Number(newA);
+        // 物理硬约束：速度为 0 时不能通过负加速度倒车
+        if (curV === 0 && effectiveA < 0) {
+          effectiveA = 0;
+        }
+
+        car.segT0 = this.t;
+        car.segX0 = cur.x;
+        car.segV0 = curV;
+        car.a = effectiveA;
+        car.x = cur.x;
+        car.v = curV;
+        return effectiveA;
+      }
+
+      /**
+       * 获取车辆运动状态描述（严格高一教材术语）
+       */
+      getCarMotionState(which) {
+        if (this.status === "collided") return "已追尾碰撞";
+        const car = which === "A" ? this.carA : this.carB;
+        if (car.a > 1e-9) return "匀加速";
+        if (car.a < -1e-9) return "匀减速";
+        if (car.v <= 1e-9) return "静止";
+        return "匀速运动";
+      }
+
+      /**
+       * 封存指定车辆至 tStop 刹停（a 精确归零，v 精确归零，防止倒退）
+       */
+      _applyBrakeStop(which, tStop) {
+        const car = which === "A" ? this.carA : this.carB;
+        const exact = this.evalCar(car, tStop);
+        if (tStop > car.segT0 + 1e-12) {
+          car.segments.push({
+            t0: car.segT0,
+            t1: tStop,
+            x0: car.segX0,
+            v0: car.segV0,
+            a: car.a
+          });
+        }
+        car.segT0 = tStop;
+        car.segX0 = exact.x;
+        car.segV0 = 0;
+        car.a = 0;
+        car.x = exact.x;
+        car.v = 0;
+        this.stoppedEvents.push(which);
+      }
+
+      /**
+       * 在区间 [0, span] 内求解二次相对间距函数 f(tau) = Aq*tau^2 + Bq*tau + Cq <= 0 的最小非负根
+       */
+      _solveCollisionRoot(Aq, Bq, Cq, span) {
+        if (Cq <= 0) return 0;
+        if (Math.abs(Cq) <= 1e-12 && (Bq < -1e-12 || (Math.abs(Bq) <= 1e-12 && Aq <= 0))) {
+          return 0;
+        }
+        if (span <= 0) return null;
+
+        // 情况一：两车加速度相等，退化为一次函数 Bq*tau + Cq = 0
+        if (Math.abs(Aq) <= 1e-12) {
+          if (Bq < -1e-12) {
+            const root = -Cq / Bq;
+            if (root >= -1e-11 && root <= span + 1e-11) {
+              return Math.min(Math.max(root, 0), span);
+            }
+          }
+          return null;
+        }
+
+        // 情况二：二次方程求根
+        const disc = Bq * Bq - 4 * Aq * Cq;
+        if (disc >= 0) {
+          const sqrtD = Math.sqrt(disc);
+          const r1 = (-Bq - sqrtD) / (2 * Aq);
+          const r2 = (-Bq + sqrtD) / (2 * Aq);
+          const candidates = [];
+          if (r1 >= -1e-11 && r1 <= span + 1e-11) candidates.push(Math.min(Math.max(r1, 0), span));
+          if (r2 >= -1e-11 && r2 <= span + 1e-11) candidates.push(Math.min(Math.max(r2, 0), span));
+          if (candidates.length > 0) {
+            return Math.min(...candidates);
+          }
+          return null;
+        }
+
+        // 情况三：判别式微负时的临界相切浮点容错（如临界相撞 Δ 理论上为 0）
+        if (Aq > 0) {
+          const tauStar = -Bq / (2 * Aq);
+          if (tauStar >= -1e-11 && tauStar <= span + 1e-11) {
+            const fStar = Aq * tauStar * tauStar + Bq * tauStar + Cq;
+            if (fStar <= 1e-9) {
+              return Math.min(Math.max(tauStar, 0), span);
+            }
+          }
+        }
+        return null;
+      }
+
+      /**
+       * 精确推进仿真至绝对时间 targetT（采用解析事件驱动子分段，误差仅受 IEEE-754 浮点精度限制）
+       */
+      advanceTo(targetT) {
+        if (this.status === "collided") return;
+        if (targetT <= this.t + 1e-15) return;
+
+        let guard = 0;
+        while (this.t < targetT - 1e-14 && this.status !== "collided" && guard < 30) {
+          guard++;
+
+          const curA = this.evalCar(this.carA, this.t);
+          const curB = this.evalCar(this.carB, this.t);
+          const curVA = curA.v <= 1e-12 ? 0 : curA.v;
+          const curVB = curB.v <= 1e-12 ? 0 : curB.v;
+          const curGap = this.d0 + curA.x - curB.x;
+
+          // 计算两车在当前恒定负加速度下的精确刹停时刻
+          let tStopA = Infinity;
+          if (this.carA.a < -1e-12) {
+            if (curVA <= 1e-12) {
+              this._applyBrakeStop("A", this.t);
+              continue;
+            }
+            tStopA = this.carA.segT0 + this.carA.segV0 / (-this.carA.a);
+          }
+
+          let tStopB = Infinity;
+          if (this.carB.a < -1e-12) {
+            if (curVB <= 1e-12) {
+              this._applyBrakeStop("B", this.t);
+              continue;
+            }
+            tStopB = this.carB.segT0 + this.carB.segV0 / (-this.carB.a);
+          }
+
+          const tLimit = Math.min(targetT, tStopA, tStopB);
+          const span = Math.max(0, tLimit - this.t);
+
+          // 构造间距二次函数 f(tau) = Aq*tau^2 + Bq*tau + Cq
+          const Aq = 0.5 * (this.carA.a - this.carB.a);
+          const Bq = curVA - curVB;
+          const Cq = curGap;
+
+          const tauHit = this._solveCollisionRoot(Aq, Bq, Cq, span);
+          const effSpan = tauHit !== null ? tauHit : span;
+
+          // 检测区间 [0, effSpan] 内的共速临界点 vA = vB
+          const dA = this.carA.a - this.carB.a;
+          if (Math.abs(dA) > 1e-12 && effSpan > 1e-12) {
+            const tauEq = (curVB - curVA) / dA;
+            if (tauEq >= -1e-11 && tauEq <= effSpan + 1e-11) {
+              const clampedTauEq = Math.min(Math.max(tauEq, 0), effSpan);
+              const tEq = this.t + clampedTauEq;
+              if (tEq > 1e-9) {
+                const gapEq = Math.max(0, Aq * clampedTauEq * clampedTauEq + Bq * clampedTauEq + Cq);
+                const vEq = Math.max(0, curVA + this.carA.a * clampedTauEq);
+                this.minGap = Math.min(this.minGap, gapEq);
+                const lastEq = this.equalSpeedEvents[this.equalSpeedEvents.length - 1];
+                if (!lastEq || Math.abs(lastEq.t - tEq) > 1e-7) {
+                  this.equalSpeedEvents.push({ t: tEq, v: vEq, gap: gapEq });
+                }
+              }
+            }
+          }
+
+          // 若发生追尾碰撞，精确冻结在 tHit
+          if (tauHit !== null) {
+            const tHit = this.t + tauHit;
+            const finalA = this.evalCar(this.carA, tHit);
+            const finalB = this.evalCar(this.carB, tHit);
+            finalA.v = Math.max(0, finalA.v);
+            finalB.v = Math.max(0, finalB.v);
+
+            if (tHit > this.carA.segT0 + 1e-12) {
+              this.carA.segments.push({
+                t0: this.carA.segT0,
+                t1: tHit,
+                x0: this.carA.segX0,
+                v0: this.carA.segV0,
+                a: this.carA.a
+              });
+            }
+            if (tHit > this.carB.segT0 + 1e-12) {
+              this.carB.segments.push({
+                t0: this.carB.segT0,
+                t1: tHit,
+                x0: this.carB.segX0,
+                v0: this.carB.segV0,
+                a: this.carB.a
+              });
+            }
+
+            this.t = tHit;
+            this.carA.segT0 = tHit;
+            this.carA.segX0 = finalA.x;
+            this.carA.segV0 = finalA.v;
+            this.carA.x = finalA.x;
+            this.carA.v = finalA.v;
+
+            this.carB.segT0 = tHit;
+            this.carB.segX0 = finalB.x;
+            this.carB.segV0 = finalB.v;
+            this.carB.x = finalB.x;
+            this.carB.v = finalB.v;
+
+            this.minGap = 0;
+            this.status = "collided";
+            this.collisionInfo = {
+              t: tHit,
+              xA: finalA.x,
+              xB: finalB.x,
+              vA: finalA.v,
+              vB: finalB.v,
+              aA: this.carA.a,
+              aB: this.carB.a,
+              relV: finalB.v - finalA.v
+            };
+            break;
+          }
+
+          // 未发生碰撞：推进至 tLimit
+          this.t = tLimit;
+          const nextA = this.evalCar(this.carA, tLimit);
+          const nextB = this.evalCar(this.carB, tLimit);
+          this.carA.x = nextA.x;
+          this.carA.v = Math.max(0, nextA.v);
+          this.carB.x = nextB.x;
+          this.carB.v = Math.max(0, nextB.v);
+
+          const gapAfter = Math.max(0, this.d0 + this.carA.x - this.carB.x);
+          this.minGap = Math.min(this.minGap, gapAfter);
+
+          // 精确处理区间终点触发的刹停事件
+          if (tStopA < Infinity && Math.abs(tLimit - tStopA) <= 1e-9) {
+            this._applyBrakeStop("A", tLimit);
+          }
+          if (tStopB < Infinity && Math.abs(tLimit - tStopB) <= 1e-9) {
+            this._applyBrakeStop("B", tLimit);
+          }
+        }
+      }
+    }
+    // === PHYSICS_ENGINE_END ===
+
+    // ============================================================
+    // 浏览器环境与互动界面控制器
+    // ============================================================
+    if (typeof window !== "undefined" && typeof document !== "undefined") {
+      (function initApp() {
+        // 教材经典预设情景表
+        const PRESETS = {
+          uniformChase: { d0: 40, vA0: 10, vB0: 20, aA: 0, aB: 0, autoApply: false },
+          safeBrake:    { d0: 30, vA0: 10, vB0: 20, aA: 0, aB: -2, autoApply: true },
+          criticalTouch:{ d0: 25, vA0: 10, vB0: 20, aA: 0, aB: -2, autoApply: true },
+          accelChase:   { d0: 50, vA0: 10, vB0: 10, aA: 0, aB: 4, autoApply: true }
+        };
+
+        // 全局UI与相机状态
+        const uiState = {
+          timeScale: 1,
+          refFrame: "ground", // 'ground' | 'carA'
+          graphType: "vt",    // 'vt' | 'xt'
+          graphCollapsed: false,
+          modalDismissed: false,
+          presetMagA: 2.0,
+          presetMagB: 2.0,
+          presetAccelA: 0,
+          presetAccelB: 0,
+          trailA: [],
+          trailB: [],
+          lastTrailSampleT: -1,
+          camCenterWorld: 20,
+          camPxPerMeter: 11,
+          lastFrameTs: null
+        };
+
+        // DOM 引用收集
+        const el = {
+          btnToggleRun: document.getElementById("btnToggleRun"),
+          btnReset: document.getElementById("btnReset"),
+          btnToggleGraph: document.getElementById("btnToggleGraph"),
+          speedBtns: Array.from(document.querySelectorAll(".speed-btn")),
+          frameBtns: Array.from(document.querySelectorAll(".frame-btn")),
+          presetBtns: Array.from(document.querySelectorAll(".preset-btn")),
+          graphTabs: Array.from(document.querySelectorAll(".graph-tab")),
+          graphPanel: document.getElementById("graphPanel"),
+
+          sliderInitGap: document.getElementById("sliderInitGap"),
+          sliderVA0: document.getElementById("sliderVA0"),
+          sliderAA: document.getElementById("sliderAA"),
+          sliderVB0: document.getElementById("sliderVB0"),
+          sliderAB: document.getElementById("sliderAB"),
+          chkAutoApply: document.getElementById("chkAutoApply"),
+
+          valInitGap: document.getElementById("valInitGap"),
+          valVA0: document.getElementById("valVA0"),
+          valAA: document.getElementById("valAA"),
+          valVB0: document.getElementById("valVB0"),
+          valAB: document.getElementById("valAB"),
+          lblPresetMagA: document.getElementById("lblPresetMagA"),
+          lblPresetMagB: document.getElementById("lblPresetMagB"),
+
+          btnKeyAUp: document.getElementById("btnKeyAUp"),
+          btnKeyADown: document.getElementById("btnKeyADown"),
+          btnKeyACoast: document.getElementById("btnKeyACoast"),
+          btnKeyBUp: document.getElementById("btnKeyBUp"),
+          btnKeyBDown: document.getElementById("btnKeyBDown"),
+          btnKeyBCoast: document.getElementById("btnKeyBCoast"),
+
+          roadCanvas: document.getElementById("roadCanvas"),
+          graphCanvas: document.getElementById("graphCanvas"),
+          stageScaleText: document.getElementById("stageScaleText"),
+
+          collisionModal: document.getElementById("collisionModal"),
+          modalSubText: document.getElementById("modalSubText"),
+          modalTime: document.getElementById("modalTime"),
+          modalRelV: document.getElementById("modalRelV"),
+          modalCarA: document.getElementById("modalCarA"),
+          modalCarB: document.getElementById("modalCarB"),
+          btnInspectScene: document.getElementById("btnInspectScene"),
+          btnModalReset: document.getElementById("btnModalReset"),
+
+          dispTime: document.getElementById("dispTime"),
+          dispGlobalStatus: document.getElementById("dispGlobalStatus"),
+          gapCard: document.getElementById("gapCard"),
+          dispGap: document.getElementById("dispGap"),
+          dispGapBadge: document.getElementById("dispGapBadge"),
+          dispRelV: document.getElementById("dispRelV"),
+          dispMinGap: document.getElementById("dispMinGap"),
+          dispStateA: document.getElementById("dispStateA"),
+          dispVA: document.getElementById("dispVA"),
+          dispAA: document.getElementById("dispAA"),
+          dispXA: document.getElementById("dispXA"),
+          dispStateB: document.getElementById("dispStateB"),
+          dispVB: document.getElementById("dispVB"),
+          dispAB: document.getElementById("dispAB"),
+          dispXB: document.getElementById("dispXB"),
+          dispFormulaCheck: document.getElementById("dispFormulaCheck"),
+          dispEqualSpeedTip: document.getElementById("dispEqualSpeedTip")
+        };
+
+        const roadCtx = el.roadCanvas.getContext("2d");
+        const graphCtx = el.graphCanvas.getContext("2d");
+
+        // 初始化物理引擎实例
+        const engine = new PhysicsEngine({ d0: 40, vA0: 10, vB0: 20, aA: 0, aB: 0 });
+
+        function clearActiveButtonFocus() {
+          if (document.activeElement && typeof document.activeElement.blur === "function") {
+            document.activeElement.blur();
+          }
+        }
+
+        function formatSigned(val, digits = 2) {
+          const rounded = Number(val.toFixed(digits));
+          if (Math.abs(rounded) < 1e-9) return (0).toFixed(digits);
+          return (rounded > 0 ? "+" : "") + rounded.toFixed(digits);
+        }
+
+        function computeTargetCamera(canvasW) {
+          const d0 = engine.d0;
+          const xBHead = engine.carB.x;
+          const xATail = d0 + engine.carA.x;
+          const L = PhysicsEngine.CAR_LENGTH;
+
+          if (uiState.refFrame === "carA") {
+            // 甲车参考系：甲车固定，根据间距自适应缩放
+            const gap = Math.max(0, xATail - xBHead);
+            const spanM = Math.max(36, gap + L * 4 + 14);
+            const pxPerM = Math.max(1.8, Math.min(22, (canvasW * 0.78) / spanM));
+            const anchorScreenX = canvasW * 0.74;
+            const centerWorld = xATail + (canvasW * 0.5 - anchorScreenX) / pxPerM;
+            return { centerWorld, pxPerM };
+          }
+
+          // 地面参考系：智能保证甲乙两车及起跑线尽量清晰可见
+          const minWorld = Math.min(-L - 6, xBHead - L - 10);
+          const maxWorld = Math.max(d0 + L + 10, xATail + L + 14);
+          const spanM = Math.max(42, maxWorld - minWorld);
+          const pxPerM = Math.max(1.6, Math.min(22, (canvasW * 0.86) / spanM));
+          const centerWorld = 0.5 * (minWorld + maxWorld);
+          return { centerWorld, pxPerM };
+        }
+
+        function snapCameraImmediate() {
+          const rect = el.roadCanvas.getBoundingClientRect();
+          const w = Math.max(320, rect.width || 600);
+          const cam = computeTargetCamera(w);
+          uiState.camCenterWorld = cam.centerWorld;
+          uiState.camPxPerMeter = cam.pxPerM;
+        }
+
+        function resetTrail() {
+          uiState.trailA = [{ t: 0, x: 0 }];
+          uiState.trailB = [{ t: 0, x: 0 }];
+          uiState.lastTrailSampleT = 0;
+        }
+
+        function sampleTrailIfNeeded() {
+          if (engine.t - uiState.lastTrailSampleT >= 0.12 || engine.status === "collided") {
+            uiState.trailA.push({ t: engine.t, x: engine.carA.x });
+            uiState.trailB.push({ t: engine.t, x: engine.carB.x });
+            uiState.lastTrailSampleT = engine.t;
+          }
+        }
+
+        /**
+         * 重置到初始待命状态
+         */
+        function resetSimulation() {
+          const d0 = Number(el.sliderInitGap.value);
+          const vA0 = Number(el.sliderVA0.value);
+          const vB0 = Number(el.sliderVB0.value);
+          const autoApply = el.chkAutoApply.checked;
+
+          const startAA = autoApply ? uiState.presetAccelA : 0;
+          const startAB = autoApply ? uiState.presetAccelB : 0;
+
+          engine.reset({ d0, vA0, vB0, aA: startAA, aB: startAB });
+          uiState.modalDismissed = false;
+          el.collisionModal.classList.remove("visible");
+
+          // 同步加速度滑块到实际初态加速度（同时保留 presetMag 记忆）
+          el.sliderAA.value = String(engine.carA.a);
+          el.sliderAB.value = String(engine.carB.a);
+
+          resetTrail();
+          snapCameraImmediate();
+          syncAllUI();
+          drawAll();
+        }
+
+        /**
+         * 加载教材经典预设
+         */
+        function applyPreset(key) {
+          const p = PRESETS[key];
+          if (!p) return;
+
+          el.presetBtns.forEach((b) => {
+            b.classList.toggle("active", b.dataset.preset === key);
+          });
+
+          el.sliderInitGap.value = String(p.d0);
+          el.sliderVA0.value = String(p.vA0);
+          el.sliderVB0.value = String(p.vB0);
+          el.chkAutoApply.checked = Boolean(p.autoApply);
+
+          uiState.presetAccelA = p.aA;
+          uiState.presetAccelB = p.aB;
+          if (Math.abs(p.aA) > 1e-9) uiState.presetMagA = Math.abs(p.aA);
+          if (Math.abs(p.aB) > 1e-9) uiState.presetMagB = Math.abs(p.aB);
+
+          resetSimulation();
+        }
+
+        function toggleRunPause() {
+          if (engine.status === "collided") return;
+          if (engine.status === "running") {
+            engine.status = "paused";
+          } else {
+            engine.status = "running";
+            uiState.lastFrameTs = null;
+          }
+          syncAllUI();
+          drawAll();
+        }
+
+        /**
+         * 同步左侧滑块文本、按键状态高亮及右侧全部大字实时数据
+         */
+        function syncAllUI() {
+          const d0 = Number(el.sliderInitGap.value);
+          const vA0 = Number(el.sliderVA0.value);
+          const vB0 = Number(el.sliderVB0.value);
+
+          el.valInitGap.textContent = `${d0.toFixed(0)} m`;
+          el.valVA0.textContent = `${vA0.toFixed(1)} m/s`;
+          el.valVB0.textContent = `${vB0.toFixed(1)} m/s`;
+          el.valAA.textContent = `${formatSigned(engine.carA.a, 1)} m/s²`;
+          el.valAB.textContent = `${formatSigned(engine.carB.a, 1)} m/s²`;
+          el.sliderAA.value = String(engine.carA.a);
+          el.sliderAB.value = String(engine.carB.a);
+
+          el.lblPresetMagA.textContent = `档位 ±${uiState.presetMagA.toFixed(1)}`;
+          el.lblPresetMagB.textContent = `档位 ±${uiState.presetMagB.toFixed(1)}`;
+
+          // 高亮当前按键模式
+          el.btnKeyAUp.classList.toggle("active-accel", engine.carA.a > 1e-9);
+          el.btnKeyADown.classList.toggle("active-brake", engine.carA.a < -1e-9);
+          el.btnKeyACoast.classList.toggle("active-coast", Math.abs(engine.carA.a) <= 1e-9);
+
+          el.btnKeyBUp.classList.toggle("active-accel", engine.carB.a > 1e-9);
+          el.btnKeyBDown.classList.toggle("active-brake", engine.carB.a < -1e-9);
+          el.btnKeyBCoast.classList.toggle("active-coast", Math.abs(engine.carB.a) <= 1e-9);
+
+          // 顶部开始/暂停按钮与右侧状态徽章
+          el.dispGlobalStatus.className = `status-pill-big ${engine.status}`;
+
+          if (engine.status === "ready") {
+            el.btnToggleRun.textContent = "▶ 开始 (P)";
+            el.btnToggleRun.classList.add("paused-look");
+            el.btnToggleRun.disabled = false;
+            el.dispGlobalStatus.textContent = "待命";
+          } else if (engine.status === "running") {
+            el.btnToggleRun.textContent = "⏸ 暂停 (P)";
+            el.btnToggleRun.classList.remove("paused-look");
+            el.btnToggleRun.disabled = false;
+            el.dispGlobalStatus.textContent = "运行中";
+          } else if (engine.status === "paused") {
+            el.btnToggleRun.textContent = "▶ 继续 (P)";
+            el.btnToggleRun.classList.add("paused-look");
+            el.btnToggleRun.disabled = false;
+            el.dispGlobalStatus.textContent = "已暂停";
+          } else {
+            el.btnToggleRun.textContent = "⛔ 已追尾";
+            el.btnToggleRun.classList.remove("paused-look");
+            el.btnToggleRun.disabled = true;
+            el.dispGlobalStatus.textContent = "已追尾";
+          }
+
+          // 右侧大字面板数值更新（统一保留两位小数，单位已集中在表头）
+          const gap = engine.getGap();
+          const relV = engine.carB.v - engine.carA.v;
+          el.dispTime.textContent = `${engine.t.toFixed(2)} s`;
+          el.dispGap.textContent = `${gap.toFixed(2)} m`;
+          el.dispMinGap.textContent = `${engine.minGap.toFixed(2)} m`;
+          el.dispRelV.textContent = `${formatSigned(relV, 2)} m/s`;
+
+          if (engine.status === "collided") {
+            el.gapCard.className = "kpi-hero danger";
+            el.dispGapBadge.textContent = "碰撞";
+          } else if (gap < 8 || (relV > 0.5 && gap / relV < 1.8)) {
+            el.gapCard.className = "kpi-hero danger";
+            el.dispGapBadge.textContent = "危险";
+          } else if (gap < 18 || relV > 0.1) {
+            el.gapCard.className = "kpi-hero warn";
+            el.dispGapBadge.textContent = relV > 0.05 ? "追近" : "较近";
+          } else {
+            el.gapCard.className = "kpi-hero";
+            el.dispGapBadge.textContent = relV < -0.05 ? "拉远" : "安全";
+          }
+
+          const stateA = engine.getCarMotionState("A");
+          const stateB = engine.getCarMotionState("B");
+          el.dispStateA.textContent = stateA;
+          el.dispStateB.textContent = stateB;
+          el.dispStateA.classList.toggle("collided", engine.status === "collided");
+          el.dispStateB.classList.toggle("collided", engine.status === "collided");
+
+          el.dispVA.textContent = engine.carA.v.toFixed(2);
+          el.dispAA.textContent = formatSigned(engine.carA.a, 2);
+          el.dispXA.textContent = engine.carA.x.toFixed(2);
+
+          el.dispVB.textContent = engine.carB.v.toFixed(2);
+          el.dispAB.textContent = formatSigned(engine.carB.a, 2);
+          el.dispXB.textContent = engine.carB.x.toFixed(2);
+
+          el.dispFormulaCheck.textContent =
+            `d = ${engine.d0.toFixed(2)} + ${engine.carA.x.toFixed(2)} - ${engine.carB.x.toFixed(2)} = ${gap.toFixed(2)}`;
+
+          if (engine.equalSpeedEvents.length > 0) {
+            const lastEq = engine.equalSpeedEvents[engine.equalSpeedEvents.length - 1];
+            el.dispEqualSpeedTip.textContent = `${lastEq.t.toFixed(2)}s (d=${lastEq.gap.toFixed(1)})`;
+          } else {
+            el.dispEqualSpeedTip.textContent = "--";
+          }
+
+          // 若碰撞且用户未手动收起弹窗，弹出追尾提示框
+          if (engine.status === "collided" && engine.collisionInfo && !uiState.modalDismissed) {
+            const c = engine.collisionInfo;
+            el.modalTime.textContent = `${c.t.toFixed(2)} s`;
+            el.modalRelV.textContent = `${c.relV.toFixed(2)} m/s`;
+            el.modalCarA.textContent = `${c.xA.toFixed(2)} m / ${c.vA.toFixed(2)} m/s`;
+            el.modalCarB.textContent = `${c.xB.toFixed(2)} m / ${c.vB.toFixed(2)} m/s`;
+            el.modalSubText.textContent = c.relV <= 1e-6
+              ? "临界擦碰（d = 0.00 m）"
+              : `撞击相对速度 ${c.relV.toFixed(2)} m/s`;
+            el.collisionModal.classList.add("visible");
+          }
+        }
+
+        // ============================================================
+        // 键盘 & 鼠标操控动作封装
+        // ============================================================
+        function handleCarAction(which, action) {
+          if (engine.status === "collided") return;
+
+          // 在待命状态下直接按 W/S/↑/↓ 加速/刹车，自动立即出发便于快速演示
+          if (engine.status === "ready" && (action === "accel" || action === "brake")) {
+            engine.status = "running";
+            uiState.lastFrameTs = null;
+          }
+
+          const mag = which === "A" ? uiState.presetMagA : uiState.presetMagB;
+          let targetA = 0;
+          if (action === "accel") targetA = +mag;
+          else if (action === "brake") targetA = -mag;
+          else targetA = 0;
+
+          const effectiveA = engine.setAcceleration(which, targetA);
+          if (effectiveA !== null) {
+            if (which === "A") uiState.presetAccelA = effectiveA;
+            else uiState.presetAccelB = effectiveA;
+          }
+          syncAllUI();
+          drawAll();
+        }
+
+        window.addEventListener("keydown", (e) => {
+          const code = e.code;
+          const handledCodes = [
+            "KeyW", "KeyS", "Space",
+            "ArrowUp", "ArrowDown", "Digit0", "Numpad0",
+            "KeyR", "KeyP"
+          ];
+          if (!handledCodes.includes(code)) return;
+
+          e.preventDefault();
+          clearActiveButtonFocus();
+          if (e.repeat) return;
+
+          switch (code) {
+            case "KeyW":
+              handleCarAction("A", "accel");
+              break;
+            case "KeyS":
+              handleCarAction("A", "brake");
+              break;
+            case "Space":
+              handleCarAction("A", "coast");
+              break;
+            case "ArrowUp":
+              handleCarAction("B", "accel");
+              break;
+            case "ArrowDown":
+              handleCarAction("B", "brake");
+              break;
+            case "Digit0":
+            case "Numpad0":
+              handleCarAction("B", "coast");
+              break;
+            case "KeyR":
+              resetSimulation();
+              break;
+            case "KeyP":
+              toggleRunPause();
+              break;
+          }
+        });
+
+        // 触控/点击按钮绑定
+        el.btnKeyAUp.addEventListener("click", () => { clearActiveButtonFocus(); handleCarAction("A", "accel"); });
+        el.btnKeyADown.addEventListener("click", () => { clearActiveButtonFocus(); handleCarAction("A", "brake"); });
+        el.btnKeyACoast.addEventListener("click", () => { clearActiveButtonFocus(); handleCarAction("A", "coast"); });
+        el.btnKeyBUp.addEventListener("click", () => { clearActiveButtonFocus(); handleCarAction("B", "accel"); });
+        el.btnKeyBDown.addEventListener("click", () => { clearActiveButtonFocus(); handleCarAction("B", "brake"); });
+        el.btnKeyBCoast.addEventListener("click", () => { clearActiveButtonFocus(); handleCarAction("B", "coast"); });
+
+        // 顶部工具栏事件
+        el.btnToggleRun.addEventListener("click", () => { clearActiveButtonFocus(); toggleRunPause(); });
+        el.btnReset.addEventListener("click", () => { clearActiveButtonFocus(); resetSimulation(); });
+        el.btnModalReset.addEventListener("click", () => { clearActiveButtonFocus(); resetSimulation(); });
+        el.btnInspectScene.addEventListener("click", () => {
+          clearActiveButtonFocus();
+          uiState.modalDismissed = true;
+          el.collisionModal.classList.remove("visible");
+        });
+
+        el.speedBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            clearActiveButtonFocus();
+            uiState.timeScale = Number(btn.dataset.speed);
+            el.speedBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          });
+        });
+
+        el.frameBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            clearActiveButtonFocus();
+            uiState.refFrame = btn.dataset.frame;
+            el.frameBtns.forEach((b) => b.classList.toggle("active", b === btn));
+            snapCameraImmediate();
+            drawAll();
+          });
+        });
+
+        el.btnToggleGraph.addEventListener("click", () => {
+          clearActiveButtonFocus();
+          uiState.graphCollapsed = !uiState.graphCollapsed;
+          el.graphPanel.classList.toggle("collapsed", uiState.graphCollapsed);
+          el.btnToggleGraph.textContent = uiState.graphCollapsed ? "显示图像" : "隐藏图像";
+          resizeCanvases();
+          drawAll();
+        });
+
+        el.graphTabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            clearActiveButtonFocus();
+            uiState.graphType = tab.dataset.graph;
+            el.graphTabs.forEach((t) => t.classList.toggle("active", t === tab));
+            drawGraph();
+          });
+        });
+
+        el.presetBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            clearActiveButtonFocus();
+            applyPreset(btn.dataset.preset);
+          });
+        });
+
+        // 初始参数滑块监听（修改初始车距或初速度立即重置场景）
+        [el.sliderInitGap, el.sliderVA0, el.sliderVB0].forEach((slider) => {
+          slider.addEventListener("input", () => {
+            el.presetBtns.forEach((b) => b.classList.remove("active"));
+            resetSimulation();
+          });
+          slider.addEventListener("change", clearActiveButtonFocus);
+        });
+
+        // 加速度滑块监听（待命、运行、暂停均可直接实时调整，同时记忆非零按键档位）
+        function onAccelSliderInput(which, slider) {
+          const val = Number(slider.value);
+          if (Math.abs(val) > 1e-9) {
+            if (which === "A") uiState.presetMagA = Math.abs(val);
+            else uiState.presetMagB = Math.abs(val);
+          }
+          if (which === "A") uiState.presetAccelA = val;
+          else uiState.presetAccelB = val;
+
+          const effectiveA = engine.setAcceleration(which, val);
+          if (effectiveA !== null && Math.abs(effectiveA - val) > 1e-9) {
+            // 若因静止刹车被钳位为 0，在运行中同步提示归零
+            slider.value = String(effectiveA);
+          }
+          syncAllUI();
+          drawAll();
+        }
+
+        el.sliderAA.addEventListener("input", () => onAccelSliderInput("A", el.sliderAA));
+        el.sliderAB.addEventListener("input", () => onAccelSliderInput("B", el.sliderAB));
+        el.sliderAA.addEventListener("change", clearActiveButtonFocus);
+        el.sliderAB.addEventListener("change", clearActiveButtonFocus);
+
+        el.chkAutoApply.addEventListener("change", () => {
+          clearActiveButtonFocus();
+          if (engine.status === "ready") {
+            resetSimulation();
+          }
+        });
+
+        // ============================================================
+        // 画布自适应高清分辨率 (devicePixelRatio)
+        // ============================================================
+        function resizeCanvas(canvas) {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(1, Math.floor(rect.width));
+          const h = Math.max(1, Math.floor(rect.height));
+          if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
+          }
+          return { w, h, dpr };
+        }
+
+        function resizeCanvases() {
+          resizeCanvas(el.roadCanvas);
+          if (!uiState.graphCollapsed) {
+            resizeCanvas(el.graphCanvas);
+          }
+        }
+
+        if (typeof ResizeObserver !== "undefined") {
+          const ro = new ResizeObserver(() => {
+            resizeCanvases();
+            drawAll();
+          });
+          ro.observe(document.getElementById("simStage"));
+          ro.observe(el.graphPanel);
+        } else {
+          window.addEventListener("resize", () => {
+            resizeCanvases();
+            drawAll();
+          });
+        }
+
+        // ============================================================
+        // 卡通教学风公路场景渲染
+        // ============================================================
+        function pickNiceStep(rawMeters) {
+          const steps = [2, 5, 10, 20, 50, 100, 200, 500];
+          for (let i = 0; i < steps.length; i++) {
+            if (steps[i] >= rawMeters) return steps[i];
+          }
+          return 1000;
+        }
+
+        function drawRoundRect(ctx, x, y, w, h, r) {
+          const rr = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          ctx.moveTo(x + rr, y);
+          ctx.arcTo(x + w, y, x + w, y + h, rr);
+          ctx.arcTo(x + w, y + h, x, y + h, rr);
+          ctx.arcTo(x, y + h, x, y, rr);
+          ctx.arcTo(x, y, x + w, y, rr);
+          ctx.closePath();
+        }
+
+        function drawVectorArrow(ctx, x1, y, dxPx, color, label, bgColor) {
+          if (Math.abs(dxPx) < 4) return;
+          const x2 = x1 + dxPx;
+          const dir = dxPx > 0 ? 1 : -1;
+          const shaftEndX = x2 - dir * 9;
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+
+          // 白色高对比外轮廓（确保在任意背景上清晰锐利）
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+          ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(x1, y);
+          ctx.lineTo(shaftEndX, y);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(x2 + dir * 2, y);
+          ctx.lineTo(x2 - dir * 11, y - 6.5);
+          ctx.lineTo(x2 - dir * 11, y + 6.5);
+          ctx.closePath();
+          ctx.fill();
+
+          // 彩色核心箭杆与箭头
+          ctx.strokeStyle = color;
+          ctx.fillStyle = color;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(x1, y);
+          ctx.lineTo(shaftEndX, y);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(x2, y);
+          ctx.lineTo(x2 - dir * 10, y - 5);
+          ctx.lineTo(x2 - dir * 10, y + 5);
+          ctx.closePath();
+          ctx.fill();
+
+          // 白底圆角胶囊数值标签
+          if (label) {
+            ctx.font = "800 12px Consolas, Microsoft YaHei, sans-serif";
+            const textW = ctx.measureText(label).width;
+            const boxW = textW + 10;
+            const boxH = 18;
+            const cx = (x1 + x2) * 0.5;
+            const boxX = cx - boxW * 0.5;
+            const boxY = y - boxH - 6;
+
+            ctx.fillStyle = bgColor || "rgba(255, 255, 255, 0.96)";
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            drawRoundRect(ctx, boxX, boxY, boxW, boxH, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, cx, boxY + boxH * 0.5 + 0.5);
+          }
+          ctx.restore();
+        }
+
+        /**
+         * 绘制卡通教学小车
+         * 关键精确性：
+         * - 乙车（后车）车头锚定在 anchorX，车身向左绘制 carPx 长度
+         * - 甲车（前车）车尾锚定在 anchorX，车身向右绘制 carPx 长度
+         * 从而保障两车屏幕保险杠间隙 100% 严格等于 gap * pxPerMeter，永不视觉穿模！
+         */
+        function drawCartoonCar(ctx, opts) {
+          const {
+            role,       // 'A' | 'B'
+            anchorX,    // 'A' 为车尾 X, 'B' 为车头 X
+            roadBaseY,
+            roadTop,
+            carPx,
+            carObj,
+            collided
+          } = opts;
+
+          const bodyW = carPx;
+          const bodyH = Math.max(28, Math.min(44, bodyW * 0.44));
+          const leftX = role === "A" ? anchorX : anchorX - bodyW;
+          const wheelR = Math.max(6, bodyH * 0.24);
+          const chassisBottomY = roadBaseY - wheelR * 0.65;
+          const chassisTopY = chassisBottomY - bodyH;
+
+          const isA = role === "A";
+          const mainColor = collided ? (isA ? "#64748b" : "#991b1b") : (isA ? "#2563eb" : "#dc2626");
+          const roofColor = collided ? (isA ? "#475569" : "#7f1d1d") : (isA ? "#1d4ed8" : "#b91c1c");
+
+          ctx.save();
+
+          // 地面投影
+          ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+          ctx.beginPath();
+          ctx.ellipse(leftX + bodyW * 0.5, roadBaseY + 2, bodyW * 0.48, 4.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 加速尾部气流线（浅亮高对比色，避免沉入深色沥青）
+          if (!collided && carObj.a > 1e-6) {
+            ctx.strokeStyle = isA ? "#bae6fd" : "#fecaca";
+            ctx.lineWidth = 3;
+            ctx.lineCap = "round";
+            for (let i = 0; i < 3; i++) {
+              const ly = chassisTopY + bodyH * (0.38 + i * 0.22);
+              const len = 15 + (i % 2) * 9;
+              ctx.beginPath();
+              ctx.moveTo(leftX - 5, ly);
+              ctx.lineTo(leftX - 5 - len, ly);
+              ctx.stroke();
+            }
+          }
+
+          // 车顶驾驶舱
+          const cabinX = leftX + bodyW * 0.18;
+          const cabinW = bodyW * 0.58;
+          const cabinH = bodyH * 0.48;
+          ctx.fillStyle = roofColor;
+          drawRoundRect(ctx, cabinX, chassisTopY, cabinW, cabinH + 6, 8);
+          ctx.fill();
+
+          // 车窗玻璃
+          ctx.fillStyle = "#e0f2fe";
+          drawRoundRect(ctx, cabinX + 4, chassisTopY + 4, cabinW - 8, cabinH - 4, 5);
+          ctx.fill();
+
+          // 下车身主车体
+          const lowerTop = chassisTopY + bodyH * 0.42;
+          const lowerH = bodyH * 0.58;
+          ctx.fillStyle = mainColor;
+          drawRoundRect(ctx, leftX, lowerTop, bodyW, lowerH, 7);
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#0f172a";
+          ctx.stroke();
+
+          // 车头大灯（右侧）与刹车尾灯（左侧）
+          ctx.fillStyle = "#fef08a";
+          drawRoundRect(ctx, leftX + bodyW - 6, lowerTop + 4, 6, lowerH * 0.36, 2);
+          ctx.fill();
+
+          const braking = !collided && carObj.a < -1e-6;
+          ctx.fillStyle = braking ? "#ff1e1e" : "#7f1d1d";
+          drawRoundRect(ctx, leftX, lowerTop + 4, 6, lowerH * 0.38, 2);
+          ctx.fill();
+          if (braking) {
+            ctx.fillStyle = "rgba(239, 68, 68, 0.35)";
+            ctx.beginPath();
+            ctx.arc(leftX - 2, lowerTop + lowerH * 0.25, 11, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 车体中心大字标注“甲”或“乙”
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `900 ${Math.max(14, Math.floor(lowerH * 0.68))}px Microsoft YaHei, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(isA ? "甲" : "乙", leftX + bodyW * 0.5, lowerTop + lowerH * 0.52);
+
+          // 两个随真实位移旋转的车轮
+          const wheelAngles = carObj.x / 0.35;
+          [leftX + bodyW * 0.23, leftX + bodyW * 0.77].forEach((wx) => {
+            const wy = roadBaseY - wheelR * 0.65;
+            ctx.fillStyle = "#1e293b";
+            ctx.beginPath();
+            ctx.arc(wx, wy, wheelR, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#cbd5e1";
+            ctx.beginPath();
+            ctx.arc(wx, wy, wheelR * 0.52, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 轮辐旋转线
+            ctx.strokeStyle = "#334155";
+            ctx.lineWidth = 1.6;
+            for (let k = 0; k < 2; k++) {
+              const ang = wheelAngles + k * (Math.PI / 2);
+              ctx.beginPath();
+              ctx.moveTo(wx - Math.cos(ang) * wheelR * 0.45, wy - Math.sin(ang) * wheelR * 0.45);
+              ctx.lineTo(wx + Math.cos(ang) * wheelR * 0.45, wy + Math.sin(ang) * wheelR * 0.45);
+              ctx.stroke();
+            }
+          });
+
+          // 统一将矢量箭头与速度胶囊置于公路上沿之外的明亮区域，彻底避开深色路面
+          const centerX = leftX + bodyW * 0.5;
+          const annotBaseY = Math.min(chassisTopY, roadTop);
+          const vArrowY = annotBaseY - 12;
+
+          // 1. 速度矢量箭头（简洁高对比箭头，紧贴胶囊下方，不重复加字）
+          if (carObj.v > 0.05) {
+            const vLen = Math.min(72, Math.max(20, carObj.v * 2.2));
+            drawVectorArrow(ctx, centerX, vArrowY, vLen, "#047857", "");
+          }
+
+          // 2. 实时速度大字白底高对比胶囊
+          const pillTxt = `${isA ? "甲" : "乙"} ${carObj.v.toFixed(2)} m/s`;
+          ctx.font = "800 13.5px Consolas, Microsoft YaHei, sans-serif";
+          const pillW = ctx.measureText(pillTxt).width + 16;
+          const pillH = 24;
+          const pillX = centerX - pillW * 0.5;
+          const pillBottomY = vArrowY - 12;
+          const pillY = pillBottomY - pillH;
+
+          ctx.save();
+          ctx.shadowColor = "rgba(15, 23, 42, 0.14)";
+          ctx.shadowBlur = 6;
+          ctx.shadowOffsetY = 2;
+          ctx.fillStyle = "#ffffff";
+          drawRoundRect(ctx, pillX, pillY, pillW, pillH, 7);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.strokeStyle = isA ? "#1d4ed8" : "#dc2626";
+          ctx.lineWidth = 2;
+          drawRoundRect(ctx, pillX, pillY, pillW, pillH, 7);
+          ctx.stroke();
+
+          ctx.fillStyle = isA ? "#1e3a8a" : "#b91c1c";
+          ctx.font = "800 13.5px Consolas, Microsoft YaHei, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(pillTxt, centerX, pillY + pillH * 0.5 + 0.5);
+
+          // 3. 加速度矢量箭头（置于速度胶囊上方，避免任何碰撞重叠）
+          if (Math.abs(carObj.a) > 0.05 && !collided) {
+            const aArrowY = pillY - 12;
+            const aLen = (carObj.a > 0 ? 1 : -1) * Math.min(55, Math.max(20, Math.abs(carObj.a) * 8));
+            drawVectorArrow(
+              ctx,
+              centerX,
+              aArrowY,
+              aLen,
+              carObj.a > 0 ? "#b45309" : "#be123c",
+              `a=${carObj.a > 0 ? "+" : ""}${carObj.a.toFixed(1)}`,
+              "rgba(255,255,255,0.96)"
+            );
+          }
+
+          ctx.restore();
+        }
+
+        function drawRoadScene() {
+          const { w, h, dpr } = resizeCanvas(el.roadCanvas);
+          roadCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          roadCtx.clearRect(0, 0, w, h);
+
+          // 平滑更新镜头
+          const targetCam = computeTargetCamera(w);
+          uiState.camCenterWorld += (targetCam.centerWorld - uiState.camCenterWorld) * 0.16;
+          uiState.camPxPerMeter += (targetCam.pxPerM - uiState.camPxPerMeter) * 0.16;
+
+          const pxPerM = uiState.camPxPerMeter;
+          const centerW = uiState.camCenterWorld;
+          const worldToScreenX = (wx) => w * 0.5 + (wx - centerW) * pxPerM;
+          const screenToWorldX = (sx) => centerW + (sx - w * 0.5) / pxPerM;
+
+          el.stageScaleText.textContent =
+            `${uiState.refFrame === "ground" ? "地面系" : "甲车系"} · ${pxPerM.toFixed(1)} px/m`;
+
+          const skyH = h * 0.44;
+          const grassTop = skyH;
+          const roadTop = h * 0.55;
+          const roadH = h * 0.23;
+          const roadBottom = roadTop + roadH;
+          const rulerY = roadBottom + 32;
+
+          // 1. 卡通蓝天渐变
+          const skyGrad = roadCtx.createLinearGradient(0, 0, 0, skyH);
+          skyGrad.addColorStop(0, "#bae6fd");
+          skyGrad.addColorStop(1, "#e0f2fe");
+          roadCtx.fillStyle = skyGrad;
+          roadCtx.fillRect(0, 0, w, skyH);
+
+          // 视差白云（地面参考系随世界坐标，甲车参考系以相对滚动产生速度感）
+          const cloudOffset = uiState.refFrame === "carA"
+            ? -(engine.carA.x * 0.35)
+            : -centerW * 0.15;
+          roadCtx.fillStyle = "rgba(255, 255, 255, 0.85)";
+          for (let i = -2; i <= 6; i++) {
+            const cx = ((i * 230 + cloudOffset * pxPerM * 0.4) % (w + 260) + (w + 260)) % (w + 260) - 130;
+            const cy = skyH * (0.28 + (Math.abs(i) % 3) * 0.14);
+            roadCtx.beginPath();
+            roadCtx.arc(cx, cy, 18, 0, Math.PI * 2);
+            roadCtx.arc(cx + 18, cy - 6, 22, 0, Math.PI * 2);
+            roadCtx.arc(cx + 38, cy, 16, 0, Math.PI * 2);
+            roadCtx.fill();
+          }
+
+          // 2. 草地路肩与底栏
+          roadCtx.fillStyle = "#bbf7d0";
+          roadCtx.fillRect(0, grassTop, w, roadTop - grassTop);
+          roadCtx.fillStyle = "#f1f5f9";
+          roadCtx.fillRect(0, roadBottom, w, h - roadBottom);
+
+          // 3. 中深灰高对比沥青路面 + 路缘暗边线 + 鲜明标线
+          roadCtx.fillStyle = "#475569";
+          roadCtx.fillRect(0, roadTop, w, roadH);
+          roadCtx.fillStyle = "#1e293b";
+          roadCtx.fillRect(0, roadTop, w, 2);
+          roadCtx.fillRect(0, roadBottom - 2, w, 2);
+          // 路面上下纯白边线
+          roadCtx.fillStyle = "#ffffff";
+          roadCtx.fillRect(0, roadTop + 4, w, 3.5);
+          roadCtx.fillRect(0, roadBottom - 7.5, w, 3.5);
+
+          // 高饱和明黄虚线（地面固定坐标，甲车参考系中会自动向左飞掠！）
+          const leftWorld = screenToWorldX(-30);
+          const rightWorld = screenToWorldX(w + 30);
+          const dashStep = 8; // 每8m一节路面虚线
+          const firstDash = Math.floor(leftWorld / dashStep) * dashStep;
+          roadCtx.fillStyle = "#fde047";
+          const midY = roadTop + roadH * 0.5 - 2;
+          for (let wx = firstDash; wx <= rightWorld; wx += dashStep) {
+            const sx = worldToScreenX(wx);
+            const dashPx = Math.max(8, 3.6 * pxPerM);
+            roadCtx.fillRect(sx, midY, dashPx, 4.5);
+          }
+
+          // 4. 里程标尺与自适应刻度（底部清晰大字刻度）
+          const stepM = pickNiceStep(85 / pxPerM);
+          const firstTick = Math.floor(leftWorld / stepM) * stepM;
+          roadCtx.strokeStyle = "#475569";
+          roadCtx.fillStyle = "#0f172a";
+          roadCtx.lineWidth = 1.5;
+          roadCtx.beginPath();
+          roadCtx.moveTo(0, rulerY);
+          roadCtx.lineTo(w, rulerY);
+          roadCtx.stroke();
+
+          roadCtx.font = "700 12px Consolas, Microsoft YaHei, sans-serif";
+          roadCtx.textAlign = "center";
+          roadCtx.textBaseline = "top";
+          for (let wx = firstTick; wx <= rightWorld; wx += stepM) {
+            const sx = worldToScreenX(wx);
+            if (sx < -20 || sx > w + 20) continue;
+            roadCtx.beginPath();
+            roadCtx.moveTo(sx, rulerY - 5);
+            roadCtx.lineTo(sx, rulerY + 6);
+            roadCtx.stroke();
+            roadCtx.fillText(`${wx.toFixed(0)}m`, sx, rulerY + 8);
+          }
+
+          // 5. 起跑线小旗标志（乙车起点 0m，甲车起点 d0）
+          const drawStartFlag = (wx, label, color) => {
+            const sx = worldToScreenX(wx);
+            if (sx < -40 || sx > w + 40) return;
+            roadCtx.save();
+            roadCtx.strokeStyle = color;
+            roadCtx.setLineDash([4, 3]);
+            roadCtx.lineWidth = 2;
+            roadCtx.beginPath();
+            roadCtx.moveTo(sx, roadTop);
+            roadCtx.lineTo(sx, roadBottom);
+            roadCtx.stroke();
+            roadCtx.setLineDash([]);
+
+            // 路边小旗帜
+            roadCtx.fillStyle = color;
+            roadCtx.fillRect(sx - 1, grassTop + 4, 2, roadTop - grassTop - 4);
+            roadCtx.beginPath();
+            roadCtx.moveTo(sx + 1, grassTop + 4);
+            roadCtx.lineTo(sx + 38, grassTop + 11);
+            roadCtx.lineTo(sx + 1, grassTop + 18);
+            roadCtx.closePath();
+            roadCtx.fill();
+
+            roadCtx.font = "800 11px Microsoft YaHei, sans-serif";
+            const flagTextW = roadCtx.measureText(label).width + 8;
+            roadCtx.fillStyle = "rgba(255, 255, 255, 0.94)";
+            roadCtx.strokeStyle = color;
+            roadCtx.lineWidth = 1.2;
+            drawRoundRect(roadCtx, sx + 3, grassTop + 20, flagTextW, 16, 4);
+            roadCtx.fill();
+            roadCtx.stroke();
+
+            roadCtx.fillStyle = color;
+            roadCtx.textAlign = "left";
+            roadCtx.textBaseline = "middle";
+            roadCtx.fillText(label, sx + 7, grassTop + 28.5);
+            roadCtx.restore();
+          };
+          drawStartFlag(0, "乙0", "#dc2626");
+          drawStartFlag(engine.d0, "甲0", "#1d4ed8");
+
+          // 6. 高可见度浅色虚线运动轨迹记录（记录历史位置轨迹点）
+          const drawTrailLine = (trail, offsetWorld, yPos, color) => {
+            if (trail.length < 1) return;
+            roadCtx.save();
+            roadCtx.strokeStyle = color;
+            roadCtx.lineWidth = 3.5;
+            roadCtx.setLineDash([7, 6]);
+            roadCtx.beginPath();
+            const startSx = worldToScreenX(offsetWorld + trail[0].x);
+            roadCtx.moveTo(startSx, yPos);
+            for (let i = 1; i < trail.length; i++) {
+              roadCtx.lineTo(worldToScreenX(offsetWorld + trail[i].x), yPos);
+            }
+            const curEnd = offsetWorld + (offsetWorld === 0 ? engine.carB.x : engine.carA.x);
+            roadCtx.lineTo(worldToScreenX(curEnd), yPos);
+            roadCtx.stroke();
+            roadCtx.restore();
+          };
+          drawTrailLine(uiState.trailB, 0, roadBottom - 16, "rgba(252, 165, 165, 0.92)");
+          drawTrailLine(uiState.trailA, engine.d0, roadTop + 16, "rgba(147, 197, 253, 0.92)");
+
+          // 7. 计算两车严格锚点与车身宽度（同线车道中央渲染）
+          const xBHeadWorld = engine.carB.x;
+          const xATailWorld = engine.d0 + engine.carA.x;
+          const sxBHead = worldToScreenX(xBHeadWorld);
+          const sxATail = worldToScreenX(xATailWorld);
+          const carPx = Math.max(PhysicsEngine.CAR_LENGTH * pxPerM, 56);
+          const carRoadBaseY = roadTop + roadH * 0.68;
+
+          // 绘制安全距离双向尺寸线（位于路面下沿下方明亮区域，不遮挡白线与轨迹）
+          const gap = engine.getGap();
+          const dimY = roadBottom + 11;
+          roadCtx.save();
+          // 垂直对齐引导虚线（路面内用高对比纯白/亮黄虚线，路面外延续深色虚线）
+          roadCtx.setLineDash([4, 3]);
+          roadCtx.lineWidth = 2;
+          roadCtx.strokeStyle = engine.status === "collided" ? "#fde047" : "#f8fafc";
+          roadCtx.beginPath();
+          roadCtx.moveTo(sxBHead, carRoadBaseY - 24);
+          roadCtx.lineTo(sxBHead, roadBottom);
+          roadCtx.moveTo(sxATail, carRoadBaseY - 24);
+          roadCtx.lineTo(sxATail, roadBottom);
+          roadCtx.stroke();
+
+          roadCtx.strokeStyle = engine.status === "collided" ? "#dc2626" : "#0f172a";
+          roadCtx.beginPath();
+          roadCtx.moveTo(sxBHead, roadBottom);
+          roadCtx.lineTo(sxBHead, dimY + 8);
+          roadCtx.moveTo(sxATail, roadBottom);
+          roadCtx.lineTo(sxATail, dimY + 8);
+          roadCtx.stroke();
+          roadCtx.setLineDash([]);
+
+          if (sxATail - sxBHead > 10) {
+            roadCtx.strokeStyle = gap < 8 ? "#dc2626" : "#0284c7";
+            roadCtx.fillStyle = gap < 8 ? "#dc2626" : "#0284c7";
+            roadCtx.lineWidth = 2.5;
+            roadCtx.beginPath();
+            roadCtx.moveTo(sxBHead + 2, dimY);
+            roadCtx.lineTo(sxATail - 2, dimY);
+            roadCtx.stroke();
+
+            // 双向箭头
+            roadCtx.beginPath();
+            roadCtx.moveTo(sxBHead + 1, dimY);
+            roadCtx.lineTo(sxBHead + 9, dimY - 4);
+            roadCtx.lineTo(sxBHead + 9, dimY + 4);
+            roadCtx.closePath();
+            roadCtx.fill();
+
+            roadCtx.beginPath();
+            roadCtx.moveTo(sxATail - 1, dimY);
+            roadCtx.lineTo(sxATail - 9, dimY - 4);
+            roadCtx.lineTo(sxATail - 9, dimY + 4);
+            roadCtx.closePath();
+            roadCtx.fill();
+          }
+
+          // 安全间距数值标签
+          const midDimX = 0.5 * (sxBHead + sxATail);
+          const labelTxt = `d = ${gap.toFixed(2)} m`;
+          roadCtx.font = "800 13px Consolas, Microsoft YaHei, sans-serif";
+          const txtW = roadCtx.measureText(labelTxt).width + 14;
+          roadCtx.fillStyle = engine.status === "collided" ? "#fee2e2" : "#ffffff";
+          roadCtx.strokeStyle = engine.status === "collided" ? "#dc2626" : "#0284c7";
+          roadCtx.lineWidth = 1.5;
+          drawRoundRect(roadCtx, midDimX - txtW * 0.5, dimY - 11, txtW, 22, 6);
+          roadCtx.fill();
+          roadCtx.stroke();
+          roadCtx.fillStyle = engine.status === "collided" ? "#b91c1c" : "#0f172a";
+          roadCtx.textAlign = "center";
+          roadCtx.textBaseline = "middle";
+          roadCtx.fillText(labelTxt, midDimX, dimY);
+          roadCtx.restore();
+
+          // 8. 绘制乙车（红，后车）和甲车（蓝，前车）
+          drawCartoonCar(roadCtx, {
+            role: "B",
+            anchorX: sxBHead,
+            roadBaseY: carRoadBaseY,
+            roadTop,
+            carPx,
+            carObj: engine.carB,
+            collided: engine.status === "collided"
+          });
+
+          drawCartoonCar(roadCtx, {
+            role: "A",
+            anchorX: sxATail,
+            roadBaseY: carRoadBaseY,
+            roadTop,
+            carPx,
+            carObj: engine.carA,
+            collided: engine.status === "collided"
+          });
+
+          // 9. 如果已发生追尾，在碰撞接触点（sxBHead == sxATail）绘制醒目卡通碰撞星芒
+          if (engine.status === "collided") {
+            const hitX = 0.5 * (sxBHead + sxATail);
+            const hitY = carRoadBaseY - 16;
+            roadCtx.save();
+            roadCtx.fillStyle = "#facc15";
+            roadCtx.strokeStyle = "#dc2626";
+            roadCtx.lineWidth = 2.5;
+            roadCtx.beginPath();
+            const spikes = 10;
+            for (let i = 0; i < spikes * 2; i++) {
+              const r = i % 2 === 0 ? 22 : 10;
+              const a = (i * Math.PI) / spikes;
+              const px = hitX + Math.cos(a) * r;
+              const py = hitY + Math.sin(a) * r;
+              if (i === 0) roadCtx.moveTo(px, py);
+              else roadCtx.lineTo(px, py);
+            }
+            roadCtx.closePath();
+            roadCtx.fill();
+            roadCtx.stroke();
+            roadCtx.restore();
+          }
+        }
+
+        // ============================================================
+        // 实时解析 v-t 与 x-t 图像渲染
+        // ============================================================
+        function drawGraph() {
+          if (uiState.graphCollapsed) return;
+          const { w, h, dpr } = resizeCanvas(el.graphCanvas);
+          graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          graphCtx.clearRect(0, 0, w, h);
+
+          const padL = 56;
+          const padR = 24;
+          const padT = 18;
+          const padB = 30;
+          const plotW = Math.max(80, w - padL - padR);
+          const plotH = Math.max(60, h - padT - padB);
+
+          const maxT = Math.max(8, Math.ceil(engine.t * 1.15));
+          const curT = engine.t;
+
+          let maxY = 10;
+          if (uiState.graphType === "vt") {
+            maxY = Math.max(
+              25,
+              engine.vA0 * 1.2,
+              engine.vB0 * 1.2,
+              engine.carA.v * 1.15,
+              engine.carB.v * 1.15
+            );
+            // 检查分段峰值
+            engine.getAllSegments(engine.carA).forEach((s) => {
+              maxY = Math.max(maxY, s.v0 * 1.15);
+            });
+            engine.getAllSegments(engine.carB).forEach((s) => {
+              maxY = Math.max(maxY, s.v0 * 1.15);
+            });
+            maxY = Math.ceil(maxY / 5) * 5;
+          } else {
+            const xATailNow = engine.d0 + engine.carA.x;
+            const xBHeadNow = engine.carB.x;
+            maxY = Math.max(60, xATailNow * 1.15, xBHeadNow * 1.15, engine.d0 * 1.25);
+            maxY = Math.ceil(maxY / 20) * 20;
+          }
+
+          const toX = (t) => padL + (t / maxT) * plotW;
+          const toY = (y) => padT + plotH - (y / maxY) * plotH;
+
+          // 背景网格
+          graphCtx.fillStyle = "#ffffff";
+          graphCtx.fillRect(0, 0, w, h);
+          graphCtx.strokeStyle = "#e2e8f0";
+          graphCtx.lineWidth = 1;
+
+          const yTicks = 4;
+          graphCtx.font = "700 11px Consolas, sans-serif";
+          graphCtx.fillStyle = "#64748b";
+          graphCtx.textAlign = "right";
+          graphCtx.textBaseline = "middle";
+          for (let i = 0; i <= yTicks; i++) {
+            const val = (maxY * i) / yTicks;
+            const gy = toY(val);
+            graphCtx.beginPath();
+            graphCtx.moveTo(padL, gy);
+            graphCtx.lineTo(padL + plotW, gy);
+            graphCtx.stroke();
+            graphCtx.fillText(val.toFixed(0), padL - 6, gy);
+          }
+
+          const tStep = maxT <= 12 ? 2 : maxT <= 25 ? 5 : 10;
+          graphCtx.textAlign = "center";
+          graphCtx.textBaseline = "top";
+          for (let tt = 0; tt <= maxT; tt += tStep) {
+            const gx = toX(tt);
+            graphCtx.beginPath();
+            graphCtx.moveTo(gx, padT);
+            graphCtx.lineTo(gx, padT + plotH);
+            graphCtx.stroke();
+            graphCtx.fillText(`${tt}s`, gx, padT + plotH + 6);
+          }
+
+          // 坐标轴线与单位标题
+          graphCtx.strokeStyle = "#334155";
+          graphCtx.lineWidth = 1.5;
+          graphCtx.beginPath();
+          graphCtx.moveTo(padL, padT);
+          graphCtx.lineTo(padL, padT + plotH);
+          graphCtx.lineTo(padL + plotW, padT + plotH);
+          graphCtx.stroke();
+
+          graphCtx.fillStyle = "#0f172a";
+          graphCtx.font = "800 12px Microsoft YaHei, sans-serif";
+          graphCtx.textAlign = "left";
+          graphCtx.textBaseline = "top";
+          graphCtx.fillText(uiState.graphType === "vt" ? "v (m/s)" : "位置 x (m)", padL + 6, padT - 2);
+
+          if (uiState.graphType === "vt") {
+            // 绘制两线之间面积阴影（直观展示追近面积与拉远面积）
+            if (curT > 1e-4) {
+              const samples = 100;
+              for (let i = 0; i < samples; i++) {
+                const t1 = (curT * i) / samples;
+                const t2 = (curT * (i + 1)) / samples;
+                const a1 = engine.evalCarAtHistory(engine.carA, t1).v;
+                const b1 = engine.evalCarAtHistory(engine.carB, t1).v;
+                const a2 = engine.evalCarAtHistory(engine.carA, t2).v;
+                const b2 = engine.evalCarAtHistory(engine.carB, t2).v;
+
+                const midDiff = (b1 + b2) - (a1 + a2);
+                graphCtx.fillStyle = midDiff >= 0
+                  ? "rgba(220, 38, 38, 0.14)"
+                  : "rgba(37, 99, 235, 0.14)";
+                graphCtx.beginPath();
+                graphCtx.moveTo(toX(t1), toY(a1));
+                graphCtx.lineTo(toX(t2), toY(a2));
+                graphCtx.lineTo(toX(t2), toY(b2));
+                graphCtx.lineTo(toX(t1), toY(b1));
+                graphCtx.closePath();
+                graphCtx.fill();
+              }
+            }
+
+            // 严格分段折线绘制 v-t
+            const drawVLine = (car, color) => {
+              const segs = engine.getAllSegments(car);
+              graphCtx.strokeStyle = color;
+              graphCtx.lineWidth = 3;
+              graphCtx.beginPath();
+              if (segs.length === 0) {
+                const v0 = car.v;
+                graphCtx.moveTo(toX(0), toY(v0));
+                graphCtx.arc(toX(0), toY(v0), 3, 0, Math.PI * 2);
+              } else {
+                graphCtx.moveTo(toX(segs[0].t0), toY(segs[0].v0));
+                segs.forEach((s) => {
+                  const vEnd = Math.max(0, s.v0 + s.a * (s.t1 - s.t0));
+                  graphCtx.lineTo(toX(s.t1), toY(vEnd));
+                });
+              }
+              graphCtx.stroke();
+
+              // 端点圆点
+              const endPt = engine.evalCarAtHistory(car, curT);
+              graphCtx.fillStyle = color;
+              graphCtx.beginPath();
+              graphCtx.arc(toX(curT), toY(endPt.v), 4.5, 0, Math.PI * 2);
+              graphCtx.fill();
+            };
+
+            drawVLine(engine.carA, "#1d4ed8");
+            drawVLine(engine.carB, "#dc2626");
+
+            // 标注共速临界点
+            engine.equalSpeedEvents.forEach((eq) => {
+              const ex = toX(eq.t);
+              const ey = toY(eq.v);
+              graphCtx.save();
+              graphCtx.strokeStyle = "#d97706";
+              graphCtx.setLineDash([4, 3]);
+              graphCtx.lineWidth = 1.5;
+              graphCtx.beginPath();
+              graphCtx.moveTo(ex, padT + plotH);
+              graphCtx.lineTo(ex, ey);
+              graphCtx.stroke();
+              graphCtx.setLineDash([]);
+
+              graphCtx.fillStyle = "#f59e0b";
+              graphCtx.beginPath();
+              graphCtx.arc(ex, ey, 5.5, 0, Math.PI * 2);
+              graphCtx.fill();
+              graphCtx.strokeStyle = "#78350f";
+              graphCtx.lineWidth = 1.5;
+              graphCtx.stroke();
+
+              graphCtx.fillStyle = "#92400e";
+              graphCtx.font = "800 11px Consolas, Microsoft YaHei, sans-serif";
+              graphCtx.textAlign = ex > padL + plotW * 0.72 ? "right" : "left";
+              graphCtx.textBaseline = "bottom";
+              graphCtx.fillText(
+                `共速(${eq.t.toFixed(2)}s) d=${eq.gap.toFixed(2)}m`,
+                ex + (ex > padL + plotW * 0.72 ? -6 : 6),
+                ey - 6
+              );
+              graphCtx.restore();
+            });
+          } else {
+            // x-t 位置曲线（采样渲染严格二次抛物线，甲车尾 d0+xA，乙车头 xB）
+            const drawXCurve = (car, offset, color) => {
+              graphCtx.strokeStyle = color;
+              graphCtx.lineWidth = 3;
+              graphCtx.beginPath();
+              const steps = Math.max(2, Math.ceil(curT * 30));
+              for (let i = 0; i <= steps; i++) {
+                const tt = (curT * i) / steps;
+                const pos = offset + engine.evalCarAtHistory(car, tt).x;
+                if (i === 0) graphCtx.moveTo(toX(tt), toY(pos));
+                else graphCtx.lineTo(toX(tt), toY(pos));
+              }
+              graphCtx.stroke();
+
+              const endPos = offset + engine.evalCarAtHistory(car, curT).x;
+              graphCtx.fillStyle = color;
+              graphCtx.beginPath();
+              graphCtx.arc(toX(curT), toY(endPos), 4.5, 0, Math.PI * 2);
+              graphCtx.fill();
+            };
+
+            drawXCurve(engine.carA, engine.d0, "#1d4ed8");
+            drawXCurve(engine.carB, 0, "#dc2626");
+
+            // 若共速时刻有极值间距，在 x-t 上竖线标出
+            engine.equalSpeedEvents.forEach((eq) => {
+              const ex = toX(eq.t);
+              graphCtx.save();
+              graphCtx.strokeStyle = "#d97706";
+              graphCtx.setLineDash([4, 3]);
+              graphCtx.lineWidth = 1.5;
+              graphCtx.beginPath();
+              graphCtx.moveTo(ex, padT);
+              graphCtx.lineTo(ex, padT + plotH);
+              graphCtx.stroke();
+              graphCtx.fillStyle = "#92400e";
+              graphCtx.font = "800 11px Consolas, Microsoft YaHei, sans-serif";
+              graphCtx.textAlign = "left";
+              graphCtx.textBaseline = "top";
+              graphCtx.fillText(`共速 t=${eq.t.toFixed(2)}s`, ex + 4, padT + 4);
+              graphCtx.restore();
+            });
+          }
+
+          // 若发生碰撞，在图像终点标红色撞击星号
+          if (engine.status === "collided" && engine.collisionInfo) {
+            const c = engine.collisionInfo;
+            const cx = toX(c.t);
+            const cy = uiState.graphType === "vt" ? toY(c.vB) : toY(engine.d0 + c.xA);
+            graphCtx.save();
+            graphCtx.fillStyle = "#dc2626";
+            graphCtx.font = "900 15px Microsoft YaHei, sans-serif";
+            graphCtx.textAlign = "center";
+            graphCtx.textBaseline = "middle";
+            graphCtx.fillText("💥", cx, cy);
+            graphCtx.restore();
+          }
+        }
+
+        function drawAll() {
+          drawRoadScene();
+          drawGraph();
+        }
+
+        // ============================================================
+        // 主仿真帧循环
+        // ============================================================
+        function animationLoop(ts) {
+          if (uiState.lastFrameTs === null) {
+            uiState.lastFrameTs = ts;
+          }
+          let realDt = (ts - uiState.lastFrameTs) / 1000;
+          uiState.lastFrameTs = ts;
+
+          // 防止切后台返回造成巨型跳帧
+          if (realDt > 0.1) realDt = 0.05;
+          if (realDt < 0) realDt = 0;
+
+          if (engine.status === "running" && realDt > 0) {
+            const targetT = engine.t + realDt * uiState.timeScale;
+            engine.advanceTo(targetT);
+            sampleTrailIfNeeded();
+            syncAllUI();
+          }
+
+          drawAll();
+          window.requestAnimationFrame(animationLoop);
+        }
+
+        // 启动初始化
+        applyPreset("uniformChase");
+        window.requestAnimationFrame(animationLoop);
+      })();
+    }
+  </script>
+</body>
+</html>

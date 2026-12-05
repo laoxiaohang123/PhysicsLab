@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhysicsLab · 高中物理交互仿真实验室</title>
+  <style>
+    :root {
+      --bg: #eef3f9;
+      --card: #ffffff;
+      --subtle: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-bg: #dbeafe;
+      --purple: #552583;
+      --gold-bg: #fef3c7;
+      --gold-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      padding: 28px 24px 40px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      margin-bottom: 22px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1.5px solid #93c5fd;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .sim-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .sim-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.12);
+    }
+
+    .sim-card.fun:hover {
+      border-color: var(--purple);
+      box-shadow: 0 8px 20px rgba(85, 37, 131, 0.15);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card-num {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-bg);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .card-kind {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .card-kind.game {
+      background: var(--gold-bg);
+      color: var(--gold-text);
+    }
+
+    .card-arrow {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .sim-card.fun .card-arrow {
+      color: var(--purple);
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .card-desc {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      background: var(--subtle);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .sim-card.placeholder {
+      border-style: dashed;
+      background: rgba(255, 255, 255, 0.55);
+      cursor: default;
+      opacity: 0.78;
+    }
+
+    .sim-card.placeholder:hover {
+      transform: none;
+      border-color: var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1 class="title">高中物理交互仿真实验室 · PhysicsLab</h1>
+        <p class="subtitle">严格解析物理规律 · 单文件零依赖 · 严谨演示与趣味游戏双轨并行</p>
+      </div>
+      <span class="badge">已收录 2 个仿真实验</span>
+    </header>
+
+    <main class="grid">
+      <a class="sim-card" href="./sims/01-chase-avoidance/index.html">
+        <div>
+          <div class="card-top">
+            <div class="card-badges">
+              <span class="card-num">01 · 高一运动学</span>
+              <span class="card-kind">严谨实验</span>
+            </div>
+            <span class="card-arrow">打开实验 →</span>
+          </div>
+          <h2 class="card-title">双车追及与刹车避撞</h2>
+          <p class="card-desc">
+            严格分段解析求解追尾临界、刹停防倒车与多段实时油门/刹车交互，内置 v-t / x-t 实时图像与参考系切换。
+          </p>
+        </div>
+        <div class="tags">
+          <span class="tag">匀变速直线运动</span>
+          <span class="tag">v-t &amp; x-t 图像</span>
+          <span class="tag">双车键盘操控</span>
+        </div>
+      </a>
+
+      <a class="sim-card fun" href="./sims/02-helicopter-hoop/index.html">
+        <div>
+          <div class="card-top">
+            <div class="card-badges">
+              <span class="card-num" style="background:#f3e8ff;color:#552583;">02 · 抛体运动</span>
+              <span class="card-kind game">趣味小游戏</span>
+            </div>
+            <span class="card-arrow">开始投篮 →</span>
+          </div>
+          <h2 class="card-title">科比直升机平抛投篮</h2>
+          <p class="card-desc">
+            9 关闯关与 90s 限时挑战（整数/小数/无理数），支持在画布直接拖拽篮筐、初速度箭头与直升机高度。
+          </p>
+        </div>
+        <div class="tags">
+          <span class="tag">平抛运动解析解</span>
+          <span class="tag">闯关 + 限时赛</span>
+          <span class="tag">画布直接拖拽</span>
+        </div>
+      </a>
+
+      <div class="sim-card placeholder">
+        <div>
+          <div class="card-top">
+            <span class="card-num" style="background:#e2e8f0;color:#475569;">03 · 后续扩展</span>
+          </div>
+          <h2 class="card-title">等待添加下一个物理实验</h2>
+          <p class="card-desc">
+            在 sims/ 下新建编号目录存放单文件 index.html，并在本页追加对应入口卡片即可。
+          </p>
+        </div>
+        <div class="tags">
+          <span class="tag">牛顿定律斜面</span>
+          <span class="tag">圆周运动</span>
+          <span class="tag">带电粒子磁场</span>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
