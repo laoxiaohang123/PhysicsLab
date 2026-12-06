@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 
-const htmlPath = new URL("../sims/02-helicopter-hoop/index.html", import.meta.url);
+const htmlPath = new URL("../sims/02-helicopter-hoop/24号某明星投篮v2.html", import.meta.url);
 const html = fs.readFileSync(htmlPath, "utf-8");
 
 // 1. 零外部依赖校验（已彻底移除 Tailwind CDN 与远程字体）
