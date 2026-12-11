@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高二物理 · 光学交互实验室（薄膜干涉）</title>
+  <!-- INLINE_STYLE -->
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部极简导航栏（专题下拉目录 + 左右翻页，方便扩展后续光学实验） -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="../../index.html" class="back-home-btn" title="返回 PhysicsLab 实验总览">← 首页</a>
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-title">光学实验室</span>
+        </div>
+      </div>
+
+      <div class="chapter-switcher">
+        <button id="btn-prev-exp" class="chapter-arrow" type="button" title="上一个实验">‹</button>
+        <button id="btn-chapter-menu" class="chapter-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="切换光学专题与实验模块">
+          <span class="chapter-cat" id="active-exp-cat">光的干涉</span>
+          <span class="chapter-sep">·</span>
+          <span class="chapter-num" id="active-exp-num">01</span>
+          <span class="chapter-name" id="active-exp-title">肥皂薄膜</span>
+          <span class="chapter-caret">▾</span>
+        </button>
+        <button id="btn-next-exp" class="chapter-arrow" type="button" title="下一个实验">›</button>
+
+        <div id="chapter-dropdown" class="chapter-dropdown hidden" role="menu" aria-label="光学实验目录"></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-play-pause" class="action-pill secondary" type="button" title="暂停/继续光波传播（空格键）">
+          ⏸ 暂停
+        </button>
+        <button id="btn-replay" class="action-pill secondary" type="button" title="从光源重新发射光波（R 键）">
+          ↺ 重发光波
+        </button>
+        <button id="btn-formula" class="action-pill" type="button" title="展开当前实验核心公式与口诀">
+          <span class="icon-fx">fx</span> 公式 / 口诀
+        </button>
+      </div>
+    </header>
+
+    <!-- 主实验舞台区 -->
+    <main class="stage-container">
+      <!-- ==================== 模块 01：肥皂薄膜 ==================== -->
+      <section id="panel-soap" class="exp-panel active" role="tabpanel">
+        <div class="canvas-stage soap-stage">
+          <canvas id="canvas-soap"></canvas>
+          <div class="floating-badge" id="soap-status-badge">高中简化模型 · 上下拖动红线，空格可随时暂停观察波前</div>
+          <div class="segmented white-view-switch hidden" id="soap-white-view-switch" title="白光模式右侧拓展分析视图">
+            <button class="seg-btn active" type="button" data-view="spectrum">光谱分布</button>
+            <button class="seg-btn" type="button" data-view="rgb">三色波形</button>
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <div class="control-bar-inner">
+            <div class="ctrl-group">
+              <div class="segmented" id="soap-light-mode">
+                <button class="seg-btn active" type="button" data-mode="mono">单色光</button>
+                <button class="seg-btn" type="button" data-mode="white">白光彩虹</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group slider-group" id="soap-wl-group">
+              <label for="soap-wl">波长 <span class="mono-val" id="soap-wl-val">589 nm</span></label>
+              <input type="range" id="soap-wl" min="420" max="680" value="589" step="1" />
+            </div>
+
+            <div class="ctrl-group">
+              <button id="soap-drain-btn" class="ctrl-btn primary" type="button">▶ 重力流淌</button>
+              <button id="soap-reset-btn" class="ctrl-btn" type="button">↺ 重置</button>
+            </div>
+
+            <div class="ctrl-group toggle-group">
+              <label class="switch-label" title="真实物理中，空气→肥皂膜前表面反射存在半波损失，极薄顶端为暗纹">
+                <input type="checkbox" id="soap-halfwave" />
+                <span class="switch-track"></span>
+                <span>半波损失（真实）</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模块 02：光学验平 ==================== -->
+      <section id="panel-flatness" class="exp-panel" role="tabpanel">
+        <div class="canvas-stage flatness-stage">
+          <canvas id="canvas-flatness"></canvas>
+          <div class="floating-badge" id="flatness-status-badge">拖动上方红线探针看空气膜光程差 · 拖动下方待测板 B 雕出凹坑或凸起</div>
+
+          <!-- 盲盒挑战悬浮操作栏 -->
+          <div class="challenge-overlay hidden" id="flatness-challenge-bar">
+            <div class="challenge-prompt" id="flatness-challenge-prompt">
+              仅凭上方条纹弯曲方向，判断 <strong>P 点</strong> 是：
+            </div>
+            <div class="challenge-btns" id="flatness-guess-btns">
+              <button class="ctrl-btn guess-btn" type="button" data-guess="concave">凹陷</button>
+              <button class="ctrl-btn guess-btn" type="button" data-guess="convex">凸起</button>
+            </div>
+            <div class="challenge-feedback hidden" id="flatness-feedback">
+              <span id="flatness-feedback-text"></span>
+              <button class="ctrl-btn primary" type="button" id="flatness-next-btn">下一题 →</button>
+            </div>
+            <div class="challenge-streak">连对 <strong id="flatness-streak">0</strong></div>
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <div class="control-bar-inner">
+            <div class="ctrl-group" id="flatness-tools-group">
+              <div class="segmented" id="flatness-brush-mode">
+                <button class="seg-btn active" type="button" data-brush="concave">挖凹坑</button>
+                <button class="seg-btn" type="button" data-brush="convex">堆凸起</button>
+                <button class="seg-btn" type="button" data-brush="smooth">抹平</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group" id="flatness-presets-group">
+              <button class="ctrl-btn" type="button" data-preset="flat">平整</button>
+              <button class="ctrl-btn" type="button" data-preset="classic">左凹右凸</button>
+            </div>
+
+            <div class="ctrl-group slider-group">
+              <label for="flatness-shim">薄片厚度 <span class="mono-val" id="flatness-shim-val">1.83 μm (6.0 λ/2)</span></label>
+              <input type="range" id="flatness-shim" min="0.90" max="4.20" value="1.83" step="0.05" />
+            </div>
+
+            <div class="ctrl-group slider-group compact-slider">
+              <label for="flatness-wl">色光 <span class="mono-val" id="flatness-wl-val">610 nm</span></label>
+              <input type="range" id="flatness-wl" min="430" max="670" value="610" step="2" />
+            </div>
+
+            <div class="ctrl-group">
+              <button id="flatness-challenge-btn" class="ctrl-btn accent" type="button">🎯 盲盒验平</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模块 03：增反膜与增透膜 ==================== -->
+      <section id="panel-coating" class="exp-panel" role="tabpanel">
+        <div class="canvas-stage coating-stage">
+          <canvas id="canvas-coating"></canvas>
+          <div class="floating-badge" id="coating-status-badge">拖动膜厚 d，观察双波叠加与能量分配</div>
+
+          <!-- 镀膜挑战悬浮条 -->
+          <div class="challenge-overlay hidden" id="coating-challenge-bar">
+            <div class="challenge-prompt" id="coating-challenge-prompt"></div>
+            <div class="challenge-btns">
+              <button class="ctrl-btn primary" type="button" id="coating-submit-btn">提交质检</button>
+              <button class="ctrl-btn hidden" type="button" id="coating-next-btn">下一关 →</button>
+            </div>
+            <div class="challenge-feedback hidden" id="coating-feedback">
+              <span id="coating-feedback-text"></span>
+            </div>
+            <div class="challenge-streak">连对 <strong id="coating-streak">0</strong></div>
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <div class="control-bar-inner">
+            <div class="ctrl-group slider-group wide-slider">
+              <label for="coating-d">
+                膜厚 d
+                <span class="mono-val" id="coating-d-val">100 nm (0.25 λ介)</span>
+              </label>
+              <input type="range" id="coating-d" min="20" max="500" value="100" step="1" />
+            </div>
+
+            <div class="ctrl-group" id="coating-presets-group">
+              <button class="ctrl-btn" type="button" id="coating-preset-ar">最小增透 (λ介/4)</button>
+              <button class="ctrl-btn" type="button" id="coating-preset-hr">最小增反 (λ介/2)</button>
+            </div>
+
+            <div class="ctrl-group slider-group compact-slider" id="coating-wl-group">
+              <label for="coating-wl">λ₀ <span class="mono-val" id="coating-wl-val">550 nm</span></label>
+              <input type="range" id="coating-wl" min="430" max="670" value="550" step="5" />
+            </div>
+
+            <div class="ctrl-group">
+              <button id="coating-challenge-btn" class="ctrl-btn accent" type="button">🎯 镀膜挑战</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 默认折叠的悬浮公式 / 口诀抽屉 -->
+    <aside id="formula-drawer" class="formula-drawer hidden" aria-hidden="true">
+      <div class="drawer-header">
+        <span id="drawer-title">核心公式与口诀</span>
+        <button id="drawer-close" class="drawer-close" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- INLINE_SCRIPT -->
+</body>
+</html>

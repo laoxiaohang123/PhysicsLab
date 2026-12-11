@@ -1,0 +1,3827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高二物理 · 光学交互实验室（薄膜干涉）</title>
+  <style>
+:root {
+  --bg-deep: #060913;
+  --bg-panel: #0d1324;
+  --bg-elevated: #141c33;
+  --border-subtle: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(56, 189, 248, 0.45);
+  --text-main: #f1f5f9;
+  --text-dim: #94a3b8;
+  --cyan: #38bdf8;
+  --amber: #f59e0b;
+  --emerald: #10b981;
+  --rose: #f43f5e;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ==================== 顶部导航栏 ==================== */
+.topbar {
+  height: 58px;
+  padding: 0 20px;
+  background: rgba(13, 19, 36, 0.94);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  z-index: 30;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.back-home-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.16s ease;
+}
+
+.back-home-btn:hover {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--border-strong);
+  color: #ffffff;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan);
+}
+
+.brand-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+/* ==================== 专题下拉目录 + 左右翻页 ==================== */
+.chapter-switcher {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chapter-arrow {
+  width: 32px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  color: #cbd5e1;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.chapter-arrow:hover {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--border-strong);
+  color: #ffffff;
+}
+
+.chapter-trigger {
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid var(--border-strong);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.14);
+  transition: all 0.15s ease;
+}
+
+.chapter-trigger:hover {
+  background: rgba(56, 189, 248, 0.24);
+}
+
+.chapter-cat {
+  font-size: 12.5px;
+  color: #7dd3fc;
+  font-weight: 600;
+}
+
+.chapter-sep {
+  color: rgba(148, 163, 184, 0.6);
+}
+
+.chapter-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--amber);
+}
+
+.chapter-caret {
+  font-size: 12px;
+  color: #bae6fd;
+  margin-left: 2px;
+}
+
+.chapter-dropdown {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  background: rgba(13, 19, 36, 0.98);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+  padding: 10px;
+  z-index: 50;
+}
+
+.dropdown-group-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  padding: 4px 10px 6px;
+  letter-spacing: 0.4px;
+}
+
+.dropdown-item {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-main);
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  transition: all 0.14s ease;
+}
+
+.dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.dropdown-item.active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--border-strong);
+  color: #ffffff;
+}
+
+.dropdown-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  color: var(--cyan);
+}
+
+.dropdown-footer-hint {
+  margin-top: 8px;
+  padding: 8px 10px 4px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+
+/* ==================== 顶栏操作区 ==================== */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-pill {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: #fde68a;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.action-pill:hover {
+  background: rgba(245, 158, 11, 0.24);
+  transform: translateY(-1px);
+}
+
+.action-pill.open {
+  background: var(--amber);
+  color: #090d16;
+}
+
+.action-pill.secondary {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.36);
+  color: #bae6fd;
+}
+
+.action-pill.secondary:hover {
+  background: rgba(56, 189, 248, 0.24);
+}
+
+.action-pill.paused {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: rgba(244, 63, 94, 0.65);
+  color: #fecdd3;
+}
+
+.icon-fx {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+}
+
+/* ==================== 主舞台区 ==================== */
+.stage-container {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  display: flex;
+}
+
+.exp-panel {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.exp-panel.active {
+  display: flex;
+}
+
+.canvas-stage {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  background: radial-gradient(circle at 50% 35%, #0d162c 0%, #060913 78%);
+}
+
+.canvas-stage canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.floating-badge {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(13, 19, 36, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  color: #cbd5e1;
+  padding: 5px 15px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.white-view-switch {
+  position: absolute;
+  top: 9px;
+  right: 20px;
+  z-index: 7;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* ==================== 挑战模式悬浮栏 ==================== */
+.challenge-overlay {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  padding: 10px 18px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 12;
+  max-width: 94%;
+}
+
+.challenge-overlay.hidden,
+.hidden {
+  display: none !important;
+}
+
+.challenge-prompt {
+  font-size: 15px;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+.challenge-prompt strong {
+  color: var(--amber);
+}
+
+.challenge-btns {
+  display: flex;
+  gap: 10px;
+}
+
+.challenge-feedback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.challenge-feedback.ok {
+  color: var(--emerald);
+}
+
+.challenge-feedback.err {
+  color: var(--rose);
+}
+
+.challenge-streak {
+  font-size: 14px;
+  color: var(--text-dim);
+  padding-left: 12px;
+  border-left: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.challenge-streak strong {
+  color: var(--amber);
+  font-size: 17px;
+  margin-left: 3px;
+}
+
+/* ==================== 底部极简控制条（窄屏自动左对齐防截断） ==================== */
+.control-bar {
+  height: 74px;
+  padding: 0 20px;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.control-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.seg-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  padding: 6px 13px;
+  border-radius: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.seg-btn:hover {
+  color: var(--text-main);
+}
+
+.seg-btn.active {
+  background: var(--cyan);
+  color: #06101f;
+}
+
+.ctrl-btn {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  padding: 8px 15px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.ctrl-btn:hover {
+  border-color: rgba(148, 163, 184, 0.45);
+  background: #1c2642;
+}
+
+.ctrl-btn.primary {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #e0f2fe;
+}
+
+.ctrl-btn.primary:hover {
+  background: rgba(56, 189, 248, 0.32);
+}
+
+.ctrl-btn.accent {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fde68a;
+}
+
+.ctrl-btn.accent.active {
+  background: var(--amber);
+  color: #0b0f19;
+}
+
+.slider-group {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 195px;
+}
+
+.slider-group.compact-slider {
+  min-width: 150px;
+}
+
+.slider-group.wide-slider {
+  min-width: 245px;
+}
+
+.slider-group label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.mono-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--text-main);
+  font-size: 13.5px;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #1e293b;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cyan);
+  border: 2px solid #f8fafc;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.slider-group.disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Toggle Switch */
+.switch-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.switch-label input {
+  display: none;
+}
+
+.switch-track {
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: #1e293b;
+  border: 1px solid var(--border-subtle);
+  position: relative;
+  transition: background 0.2s ease;
+}
+
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #94a3b8;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.switch-label input:checked + .switch-track {
+  background: rgba(16, 185, 129, 0.28);
+  border-color: var(--emerald);
+}
+
+.switch-label input:checked + .switch-track::after {
+  transform: translateX(18px);
+  background: var(--emerald);
+}
+
+/* ==================== 悬浮公式/口诀抽屉 ==================== */
+.formula-drawer {
+  position: fixed;
+  top: 68px;
+  right: 20px;
+  width: 390px;
+  max-width: calc(100vw - 40px);
+  background: rgba(13, 19, 36, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+  z-index: 40;
+  overflow: hidden;
+  animation: fadeSlideIn 0.18s ease-out;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.drawer-header {
+  padding: 12px 18px;
+  background: rgba(245, 158, 11, 0.12);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.drawer-close {
+  background: transparent;
+  border: none;
+  color: #fde68a;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.drawer-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.drawer-body {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+
+.formula-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 13px;
+}
+
+.formula-card h4 {
+  font-size: 13.5px;
+  color: var(--cyan);
+  margin-bottom: 4px;
+}
+
+.formula-math {
+  font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.4px;
+}
+
+.mnemonic-pill {
+  display: inline-block;
+  background: rgba(244, 63, 94, 0.18);
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+  font-size: 17px;
+  font-weight: 800;
+  padding: 5px 13px;
+  border-radius: 10px;
+  letter-spacing: 1px;
+}
+
+/* ==================== 1366x768 / 窄屏与高缩放适配 ==================== */
+@media (max-width: 1200px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .brand-title {
+    display: none;
+  }
+  .chapter-trigger {
+    padding: 0 11px;
+    font-size: 14px;
+  }
+  .action-pill {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .control-bar {
+    height: 68px;
+    padding: 0 12px;
+  }
+  .control-bar-inner {
+    gap: 12px;
+  }
+  .slider-group {
+    min-width: 165px;
+  }
+  .slider-group.wide-slider {
+    min-width: 210px;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部极简导航栏（专题下拉目录 + 左右翻页，方便扩展后续光学实验） -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="../../index.html" class="back-home-btn" title="返回 PhysicsLab 实验总览">← 首页</a>
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span class="brand-title">光学实验室</span>
+        </div>
+      </div>
+
+      <div class="chapter-switcher">
+        <button id="btn-prev-exp" class="chapter-arrow" type="button" title="上一个实验">‹</button>
+        <button id="btn-chapter-menu" class="chapter-trigger" type="button" aria-haspopup="true" aria-expanded="false" title="切换光学专题与实验模块">
+          <span class="chapter-cat" id="active-exp-cat">光的干涉</span>
+          <span class="chapter-sep">·</span>
+          <span class="chapter-num" id="active-exp-num">01</span>
+          <span class="chapter-name" id="active-exp-title">肥皂薄膜</span>
+          <span class="chapter-caret">▾</span>
+        </button>
+        <button id="btn-next-exp" class="chapter-arrow" type="button" title="下一个实验">›</button>
+
+        <div id="chapter-dropdown" class="chapter-dropdown hidden" role="menu" aria-label="光学实验目录"></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-play-pause" class="action-pill secondary" type="button" title="暂停/继续光波传播（空格键）">
+          ⏸ 暂停
+        </button>
+        <button id="btn-replay" class="action-pill secondary" type="button" title="从光源重新发射光波（R 键）">
+          ↺ 重发光波
+        </button>
+        <button id="btn-formula" class="action-pill" type="button" title="展开当前实验核心公式与口诀">
+          <span class="icon-fx">fx</span> 公式 / 口诀
+        </button>
+      </div>
+    </header>
+
+    <!-- 主实验舞台区 -->
+    <main class="stage-container">
+      <!-- ==================== 模块 01：肥皂薄膜 ==================== -->
+      <section id="panel-soap" class="exp-panel active" role="tabpanel">
+        <div class="canvas-stage soap-stage">
+          <canvas id="canvas-soap"></canvas>
+          <div class="floating-badge" id="soap-status-badge">高中简化模型 · 上下拖动红线，空格可随时暂停观察波前</div>
+          <div class="segmented white-view-switch hidden" id="soap-white-view-switch" title="白光模式右侧拓展分析视图">
+            <button class="seg-btn active" type="button" data-view="spectrum">光谱分布</button>
+            <button class="seg-btn" type="button" data-view="rgb">三色波形</button>
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <div class="control-bar-inner">
+            <div class="ctrl-group">
+              <div class="segmented" id="soap-light-mode">
+                <button class="seg-btn active" type="button" data-mode="mono">单色光</button>
+                <button class="seg-btn" type="button" data-mode="white">白光彩虹</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group slider-group" id="soap-wl-group">
+              <label for="soap-wl">波长 <span class="mono-val" id="soap-wl-val">589 nm</span></label>
+              <input type="range" id="soap-wl" min="420" max="680" value="589" step="1" />
+            </div>
+
+            <div class="ctrl-group">
+              <button id="soap-drain-btn" class="ctrl-btn primary" type="button">▶ 重力流淌</button>
+              <button id="soap-reset-btn" class="ctrl-btn" type="button">↺ 重置</button>
+            </div>
+
+            <div class="ctrl-group toggle-group">
+              <label class="switch-label" title="真实物理中，空气→肥皂膜前表面反射存在半波损失，极薄顶端为暗纹">
+                <input type="checkbox" id="soap-halfwave" />
+                <span class="switch-track"></span>
+                <span>半波损失（真实）</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模块 02：光学验平 ==================== -->
+      <section id="panel-flatness" class="exp-panel" role="tabpanel">
+        <div class="canvas-stage flatness-stage">
+          <canvas id="canvas-flatness"></canvas>
+          <div class="floating-badge" id="flatness-status-badge">拖动上方红线探针看空气膜光程差 · 拖动下方待测板 B 雕出凹坑或凸起</div>
+
+          <!-- 盲盒挑战悬浮操作栏 -->
+          <div class="challenge-overlay hidden" id="flatness-challenge-bar">
+            <div class="challenge-prompt" id="flatness-challenge-prompt">
+              仅凭上方条纹弯曲方向，判断 <strong>P 点</strong> 是：
+            </div>
+            <div class="challenge-btns" id="flatness-guess-btns">
+              <button class="ctrl-btn guess-btn" type="button" data-guess="concave">凹陷</button>
+              <button class="ctrl-btn guess-btn" type="button" data-guess="convex">凸起</button>
+            </div>
+            <div class="challenge-feedback hidden" id="flatness-feedback">
+              <span id="flatness-feedback-text"></span>
+              <button class="ctrl-btn primary" type="button" id="flatness-next-btn">下一题 →</button>
+            </div>
+            <div class="challenge-streak">连对 <strong id="flatness-streak">0</strong></div>
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <div class="control-bar-inner">
+            <div class="ctrl-group" id="flatness-tools-group">
+              <div class="segmented" id="flatness-brush-mode">
+                <button class="seg-btn active" type="button" data-brush="concave">挖凹坑</button>
+                <button class="seg-btn" type="button" data-brush="convex">堆凸起</button>
+                <button class="seg-btn" type="button" data-brush="smooth">抹平</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group" id="flatness-presets-group">
+              <button class="ctrl-btn" type="button" data-preset="flat">平整</button>
+              <button class="ctrl-btn" type="button" data-preset="classic">左凹右凸</button>
+            </div>
+
+            <div class="ctrl-group slider-group">
+              <label for="flatness-shim">薄片厚度 <span class="mono-val" id="flatness-shim-val">1.83 μm (6.0 λ/2)</span></label>
+              <input type="range" id="flatness-shim" min="0.90" max="4.20" value="1.83" step="0.05" />
+            </div>
+
+            <div class="ctrl-group slider-group compact-slider">
+              <label for="flatness-wl">色光 <span class="mono-val" id="flatness-wl-val">610 nm</span></label>
+              <input type="range" id="flatness-wl" min="430" max="670" value="610" step="2" />
+            </div>
+
+            <div class="ctrl-group">
+              <button id="flatness-challenge-btn" class="ctrl-btn accent" type="button">🎯 盲盒验平</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模块 03：增反膜与增透膜 ==================== -->
+      <section id="panel-coating" class="exp-panel" role="tabpanel">
+        <div class="canvas-stage coating-stage">
+          <canvas id="canvas-coating"></canvas>
+          <div class="floating-badge" id="coating-status-badge">拖动膜厚 d，观察双波叠加与能量分配</div>
+
+          <!-- 镀膜挑战悬浮条 -->
+          <div class="challenge-overlay hidden" id="coating-challenge-bar">
+            <div class="challenge-prompt" id="coating-challenge-prompt"></div>
+            <div class="challenge-btns">
+              <button class="ctrl-btn primary" type="button" id="coating-submit-btn">提交质检</button>
+              <button class="ctrl-btn hidden" type="button" id="coating-next-btn">下一关 →</button>
+            </div>
+            <div class="challenge-feedback hidden" id="coating-feedback">
+              <span id="coating-feedback-text"></span>
+            </div>
+            <div class="challenge-streak">连对 <strong id="coating-streak">0</strong></div>
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <div class="control-bar-inner">
+            <div class="ctrl-group slider-group wide-slider">
+              <label for="coating-d">
+                膜厚 d
+                <span class="mono-val" id="coating-d-val">100 nm (0.25 λ介)</span>
+              </label>
+              <input type="range" id="coating-d" min="20" max="500" value="100" step="1" />
+            </div>
+
+            <div class="ctrl-group" id="coating-presets-group">
+              <button class="ctrl-btn" type="button" id="coating-preset-ar">最小增透 (λ介/4)</button>
+              <button class="ctrl-btn" type="button" id="coating-preset-hr">最小增反 (λ介/2)</button>
+            </div>
+
+            <div class="ctrl-group slider-group compact-slider" id="coating-wl-group">
+              <label for="coating-wl">λ₀ <span class="mono-val" id="coating-wl-val">550 nm</span></label>
+              <input type="range" id="coating-wl" min="430" max="670" value="550" step="5" />
+            </div>
+
+            <div class="ctrl-group">
+              <button id="coating-challenge-btn" class="ctrl-btn accent" type="button">🎯 镀膜挑战</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 默认折叠的悬浮公式 / 口诀抽屉 -->
+    <aside id="formula-drawer" class="formula-drawer hidden" aria-hidden="true">
+      <div class="drawer-header">
+        <span id="drawer-title">核心公式与口诀</span>
+        <button id="drawer-close" class="drawer-close" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+  </div>
+
+  <script>
+// ===== src/optics-physics.js =====
+/**
+ * 高二物理 · 纯物理光学核心引擎（零 DOM 耦合）
+ * 包含光谱 RGB 映射、精确双波叠加、白光光谱积分、肥皂膜、劈尖验平与增反增透膜解析模型。
+ */
+// === PHYSICS_ENGINE_START ===
+const OpticsPhysics = (function () {
+  'use strict';
+
+  const N_AIR = 1.0;
+  const N_SOAP = 1.33;
+  const N_COATING_FILM = 1.38;
+  const N_COATING_GLASS = 1.52;
+
+  const RGB_CHANNELS = [
+    { id: 'R', label: '红光 650 nm', wl: 650, color: '#ef4444' },
+    { id: 'G', label: '绿光 530 nm', wl: 530, color: '#22c55e' },
+    { id: 'B', label: '蓝光 460 nm', wl: 460, color: '#3b82f6' },
+  ];
+
+  function wavelengthToRGB(wlNm) {
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    if (wlNm >= 380 && wlNm < 440) {
+      r = -(wlNm - 440) / (440 - 380);
+      b = 1;
+    } else if (wlNm >= 440 && wlNm < 490) {
+      g = (wlNm - 440) / (490 - 440);
+      b = 1;
+    } else if (wlNm >= 490 && wlNm < 510) {
+      g = 1;
+      b = -(wlNm - 510) / (510 - 490);
+    } else if (wlNm >= 510 && wlNm < 580) {
+      r = (wlNm - 510) / (580 - 510);
+      g = 1;
+    } else if (wlNm >= 580 && wlNm < 645) {
+      r = 1;
+      g = -(wlNm - 645) / (645 - 580);
+    } else if (wlNm >= 645 && wlNm <= 750) {
+      r = 1;
+    }
+
+    let factor = 1.0;
+    if (wlNm >= 380 && wlNm < 420) {
+      factor = 0.3 + (0.7 * (wlNm - 380)) / (420 - 380);
+    } else if (wlNm > 700 && wlNm <= 750) {
+      factor = 0.3 + (0.7 * (750 - wlNm)) / (750 - 700);
+    }
+
+    const gamma = 0.8;
+    const conv = (c) => (c <= 0 ? 0 : Math.round(255 * Math.pow(c * factor, gamma)));
+    return [conv(r), conv(g), conv(b)];
+  }
+
+  function monoIntensity(opdNm, lambdaNm, halfWaveLoss) {
+    const phase = (2 * Math.PI * opdNm) / lambdaNm + (halfWaveLoss ? Math.PI : 0);
+    const c = Math.cos(phase * 0.5);
+    return c * c;
+  }
+
+  /**
+   * 精确双波逐点叠加：保留 cos(Δφ/2) 的正负号，避免 [π, 3π] 等区间合成波倒相 180°。
+   */
+  function superposeTwoWaves(theta, phi1, phi2) {
+    const y1 = Math.sin(theta - phi1);
+    const y2 = Math.sin(theta - phi2);
+    const ySum = y1 + y2;
+    const signedFactor = 2 * Math.cos((phi2 - phi1) * 0.5);
+    return { y1, y2, ySum, signedFactor };
+  }
+
+  const WHITE_SAMPLES = [];
+  let sumR = 0;
+  let sumG = 0;
+  let sumB = 0;
+  for (let wl = 400; wl <= 700; wl += 10) {
+    const rgb = wavelengthToRGB(wl);
+    WHITE_SAMPLES.push({ wl, r: rgb[0], g: rgb[1], b: rgb[2] });
+    sumR += rgb[0];
+    sumG += rgb[1];
+    sumB += rgb[2];
+  }
+
+  function whiteThinFilmRGB(opdNm, halfWaveLoss) {
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    for (let i = 0; i < WHITE_SAMPLES.length; i++) {
+      const s = WHITE_SAMPLES[i];
+      const inten = monoIntensity(opdNm, s.wl, halfWaveLoss);
+      r += s.r * inten;
+      g += s.g * inten;
+      b += s.b * inten;
+    }
+    const clampByte = (v) => Math.max(0, Math.min(255, Math.round(v)));
+    return [
+      clampByte((r / sumR) * 255 * 1.15),
+      clampByte((g / sumG) * 255 * 1.15),
+      clampByte((b / sumB) * 255 * 1.15),
+    ];
+  }
+
+  function whiteSpectrumProfile(opdNm, halfWaveLoss) {
+    return WHITE_SAMPLES.map((s) => ({
+      wl: s.wl,
+      rgb: [s.r, s.g, s.b],
+      intensity: monoIntensity(opdNm, s.wl, halfWaveLoss),
+    }));
+  }
+
+  // ==================== 模块 01：肥皂薄膜 ====================
+  function soapThicknessNm(yNorm, drainFactor) {
+    const y = Math.max(0, Math.min(1, yNorm));
+    const f = Math.max(0.05, Math.min(1, drainFactor));
+    const minD = 6 * f;
+    const maxD = 1550 * f;
+    const profile = 0.25 * y + 0.75 * y * y;
+    return minD + (maxD - minD) * (0.55 * y + 0.45 * profile);
+  }
+
+  function evaluateSoapAt(yNorm, drainFactor, lambdaNm, halfWaveLoss) {
+    const dNm = soapThicknessNm(yNorm, drainFactor);
+    const opdNm = 2 * N_SOAP * dNm;
+    const lambdaMed = lambdaNm / N_SOAP;
+    const ratio2d = (2 * dNm) / lambdaMed;
+    const opdPhase = 2 * Math.PI * ratio2d;
+    // 真实物理中半波损失发生在前表面 AA'（波 1：空气 -> 肥皂膜）
+    const phi1 = halfWaveLoss ? Math.PI : 0;
+    const phi2 = opdPhase;
+    const deltaPhi = phi2 - phi1;
+    const c = Math.cos(deltaPhi * 0.5);
+    const intensity = c * c;
+    return {
+      dNm,
+      opdNm,
+      lambdaMed,
+      ratio2d,
+      opdPhase,
+      phi1,
+      phi2,
+      deltaPhi,
+      intensity,
+    };
+  }
+
+  // ==================== 模块 02：光学验平（劈尖空气膜） ====================
+  function clampFlatnessDefectNm(u, shimUm, rawDefectNm) {
+    const uClamped = Math.max(0, Math.min(1, u));
+    const baseGapNm = shimUm * 1000 * uClamped;
+    const maxConvexNm = baseGapNm * 0.88;
+    const minConcaveNm = -750;
+    return Math.max(minConcaveNm, Math.min(maxConvexNm, rawDefectNm));
+  }
+
+  function evaluateFlatnessAt(u, shimUm, rawDefectNm, lambdaNm) {
+    const uClamped = Math.max(0, Math.min(1, u));
+    const baseGapNm = shimUm * 1000 * uClamped;
+    const effectiveDefectNm = clampFlatnessDefectNm(uClamped, shimUm, rawDefectNm);
+    const airGapNm = baseGapNm - effectiveDefectNm;
+    const opdNm = 2 * airGapNm;
+    const ratio2d = opdNm / lambdaNm;
+    const opdPhase = 2 * Math.PI * ratio2d;
+    const phi1 = 0;
+    const phi2 = opdPhase + Math.PI;
+    const deltaPhi = phi2 - phi1;
+    const c = Math.cos(deltaPhi * 0.5);
+    const intensity = c * c;
+    const shimHalfWaves = (shimUm * 1000) / (lambdaNm * 0.5);
+    return {
+      baseGapNm,
+      effectiveDefectNm,
+      airGapNm,
+      opdNm,
+      ratio2d,
+      opdPhase,
+      phi1,
+      phi2,
+      deltaPhi,
+      intensity,
+      shimHalfWaves,
+    };
+  }
+
+  // ==================== 模块 03：增反与增透膜 ====================
+  function evaluateCoating(dNm, lambda0Nm, n0 = N_AIR, n1 = N_COATING_FILM, n2 = N_COATING_GLASS) {
+    const lambdaMed = lambda0Nm / n1;
+    const ratio = dNm / lambdaMed;
+    const opdNm = 2 * n1 * dNm;
+    const opdPhase = 2 * Math.PI * (2 * ratio);
+    const hw1 = n1 > n0 ? Math.PI : 0;
+    const hw2 = n2 > n1 ? Math.PI : 0;
+    const phi1 = hw1;
+    const phi2 = opdPhase + hw2;
+    const deltaPhi = phi2 - phi1;
+    const c = Math.cos(deltaPhi * 0.5);
+    const refFactor = c * c;
+    const schematicReflectPct = Math.round(refFactor * 85);
+    const schematicTransmitPct = 100 - schematicReflectPct;
+
+    // 真实正入射单层膜 Airy / Fresnel 反射率与透射率
+    const r1 = (n0 - n1) / (n0 + n1);
+    const r2 = (n1 - n2) / (n1 + n2);
+    const cosDelta = Math.cos(opdPhase);
+    const num = r1 * r1 + r2 * r2 + 2 * r1 * r2 * cosDelta;
+    const den = 1 + r1 * r1 * r2 * r2 + 2 * r1 * r2 * cosDelta;
+    const fresnelReflectance = num / den;
+    const fresnelTransmittance = 1 - fresnelReflectance;
+
+    return {
+      lambdaMed,
+      ratio,
+      opdNm,
+      opdPhase,
+      phi1,
+      phi2,
+      deltaPhi,
+      refFactor,
+      schematicReflectPct,
+      schematicTransmitPct,
+      fresnelReflectance,
+      fresnelTransmittance,
+    };
+  }
+
+  function classifyCoatingSubmission(dNm, lambda0Nm, missionType, n1 = N_COATING_FILM, tolNm = 9) {
+    const lambdaMed = lambda0Nm / n1;
+    const targetRatio = missionType === 'ar' ? 0.25 : 0.5;
+    const targetD = lambdaMed * targetRatio;
+    const errNm = Math.abs(dNm - targetD);
+    const ratio = dNm / lambdaMed;
+
+    if (errNm <= tolNm) {
+      return { status: 'pass', targetD, errNm, ratio };
+    }
+
+    const k = missionType === 'ar'
+      ? Math.max(1, Math.round(2 * ratio - 0.5))
+      : Math.max(1, Math.round(2 * ratio - 1));
+    const higherRatio = (missionType === 'ar' ? 0.25 : 0.5) + 0.5 * k;
+    if (Math.abs(ratio - higherRatio) <= 0.065) {
+      return {
+        status: 'higher_order',
+        order: k + 1,
+        matchedRatio: higherRatio,
+        targetD,
+        errNm,
+        ratio,
+      };
+    }
+
+    return { status: 'fail', targetD, errNm, ratio };
+  }
+
+  function pickCoatingChallengeStartD(lambda0Nm, missionType, n1 = N_COATING_FILM, rng = Math.random) {
+    const lambdaMed = lambda0Nm / n1;
+    const targetRatio = missionType === 'ar' ? 0.25 : 0.5;
+    const targetD = lambdaMed * targetRatio;
+
+    for (let i = 0; i < 40; i++) {
+      const candidate = 40 + Math.floor(rng() * 281);
+      if (Math.abs(candidate - targetD) >= 32) {
+        const cls = classifyCoatingSubmission(candidate, lambda0Nm, missionType, n1, 9);
+        if (cls.status === 'fail') {
+          return candidate;
+        }
+      }
+    }
+    return Math.max(40, Math.min(320, Math.round(targetD + 55)));
+  }
+
+  return {
+    N_AIR,
+    N_SOAP,
+    N_COATING_FILM,
+    N_COATING_GLASS,
+    RGB_CHANNELS,
+    wavelengthToRGB,
+    monoIntensity,
+    superposeTwoWaves,
+    whiteThinFilmRGB,
+    whiteSpectrumProfile,
+    soapThicknessNm,
+    evaluateSoapAt,
+    clampFlatnessDefectNm,
+    evaluateFlatnessAt,
+    evaluateCoating,
+    classifyCoatingSubmission,
+    pickCoatingChallengeStartD,
+  };
+})();
+// === PHYSICS_ENGINE_END ===
+
+if (typeof window !== 'undefined') {
+  window.OpticsPhysics = OpticsPhysics;
+}
+
+
+// ===== src/optics-render.js =====
+/**
+ * 高二物理 · 光学共享渲染组件
+ * 提供高精度 Canvas 缩放、高对比胶囊标签、波前逐段推进绘制、无反相精确叠加示波器与白光分析视图
+ */
+window.OpticsRender = (function () {
+  'use strict';
+
+  const Physics = window.OpticsPhysics;
+
+  function rgbStr(rgb, alpha = 1) {
+    return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
+  }
+
+  function syncCanvasSize(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
+    const targetW = Math.floor(w * dpr);
+    const targetH = Math.floor(h * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const radius = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function drawPanelBox(ctx, x, y, w, h, title, titleColor = '#cbd5e1') {
+    ctx.save();
+    ctx.fillStyle = 'rgba(13, 19, 36, 0.74)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, x, y, w, h, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    if (title) {
+      ctx.font = '700 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillStyle = titleColor;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(title, x + 16, y + 12);
+    }
+    ctx.restore();
+  }
+
+  function drawPillLabel(ctx, text, x, y, opts = {}) {
+    const {
+      align = 'center',
+      color = '#f1f5f9',
+      bg = 'rgba(6, 9, 19, 0.86)',
+      border = 'rgba(148, 163, 184, 0.28)',
+      font = '700 13px "PingFang SC", "Microsoft YaHei", sans-serif',
+      padX = 8,
+      padY = 4,
+    } = opts;
+
+    ctx.save();
+    ctx.font = font;
+    const textW = ctx.measureText(text).width;
+    const fontSizeMatch = font.match(/(\d+(?:\.\d+)?)px/);
+    const fontSize = fontSizeMatch ? Number(fontSizeMatch[1]) : 13;
+    const boxW = textW + padX * 2;
+    const boxH = fontSize + padY * 2;
+
+    let leftX = x - boxW * 0.5;
+    if (align === 'left') leftX = x;
+    else if (align === 'right') leftX = x - boxW;
+    const topY = y - boxH * 0.5;
+
+    roundRect(ctx, leftX, topY, boxW, boxH, 7);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    if (border) {
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, leftX + boxW * 0.5, y + 0.5);
+    ctx.restore();
+  }
+
+  function segProgress(frontTime, startTime, duration) {
+    if (duration <= 0.001) return frontTime >= startTime ? 1 : 0;
+    return Math.max(0, Math.min(1, (frontTime - startTime) / duration));
+  }
+
+  function drawSineWave(ctx, x0, yCenter, width, amp, cycles, phase, color, lineWidth = 2.4, dashed = false, progress = 1.0) {
+    const p = Math.max(0, Math.min(1, progress));
+    if (p <= 0.002 || width < 4) return;
+    ctx.save();
+    ctx.beginPath();
+    if (dashed) ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    const totalSteps = Math.max(64, Math.floor(width / 2));
+    const maxStep = Math.max(1, Math.round(totalSteps * p));
+    let lastX = x0;
+    let lastY = yCenter;
+    for (let i = 0; i <= maxStep; i++) {
+      const t = i / totalSteps;
+      const px = x0 + t * width;
+      const py = yCenter - Math.sin(t * cycles * Math.PI * 2 - phase) * amp;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+      lastX = px;
+      lastY = py;
+    }
+    ctx.stroke();
+
+    if (p < 0.995) {
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * 精确逐点绘制两列正弦波叠加结果：
+   * yNorm = 0.5 * [sin(θ - phase1) + sin(θ - phase2)]，绝对不丢失相位正负号。
+   */
+  function drawSumSineWave(ctx, x0, yCenter, width, ampScale, cycles, phase1, phase2, color, lineWidth = 3.0, progress = 1.0) {
+    const p = Math.max(0, Math.min(1, progress));
+    if (p <= 0.002 || width < 4) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    const totalSteps = Math.max(72, Math.floor(width / 2));
+    const maxStep = Math.max(1, Math.round(totalSteps * p));
+    let lastX = x0;
+    let lastY = yCenter;
+    for (let i = 0; i <= maxStep; i++) {
+      const t = i / totalSteps;
+      const theta = t * cycles * Math.PI * 2;
+      const sup = Physics.superposeTwoWaves(theta, phase1, phase2);
+      const px = x0 + t * width;
+      const py = yCenter - 0.5 * sup.ySum * ampScale;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+      lastX = px;
+      lastY = py;
+    }
+    ctx.stroke();
+
+    if (p < 0.995) {
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * 沿任意线段 (x1,y1)->(x2,y2) 绘制带波前推进的相位连续行波。
+   * normalSign (+1 / -1) 用于保持折返射线在屏幕上的横波参考法向一致，防止视觉假反相。
+   */
+  function drawRayWaveByPhase(
+    ctx,
+    x1,
+    y1,
+    x2,
+    y2,
+    amp,
+    phaseStart,
+    deltaPhase,
+    color,
+    lineWidth = 2.4,
+    dashed = false,
+    glow = false,
+    progress = 1.0,
+    normalSign = 1
+  ) {
+    const phaseEnd = phaseStart + deltaPhase;
+    const p = Math.max(0, Math.min(1, progress));
+    if (p <= 0.002) return phaseEnd;
+
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 1) return phaseEnd;
+
+    const ux = dx / len;
+    const uy = dy / len;
+    const nx = -uy * normalSign;
+    const ny = ux * normalSign;
+    const cycles = Math.abs(deltaPhase) / (Math.PI * 2);
+    const totalSteps = Math.max(28, Math.ceil(Math.max(len / 2, cycles * 24)));
+    const maxStep = Math.max(1, Math.round(totalSteps * p));
+
+    ctx.save();
+    ctx.beginPath();
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    if (glow) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 8;
+    }
+
+    let tipX = x1;
+    let tipY = y1;
+    for (let i = 0; i <= maxStep; i++) {
+      const t = i / totalSteps;
+      const wave = Math.sin(phaseStart + t * deltaPhase) * amp;
+      const px = x1 + dx * t + nx * wave;
+      const py = y1 + dy * t + ny * wave;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+      tipX = px;
+      tipY = py;
+    }
+    ctx.stroke();
+
+    if (p < 0.995) {
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    return phaseEnd;
+  }
+
+  function drawDirectionArrow(ctx, x1, y1, x2, y2, tPos, color, size = 6) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 12) return;
+    const ux = dx / len;
+    const uy = dy / len;
+    const ax = x1 + dx * tPos;
+    const ay = y1 + dy * tPos;
+
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(ax + ux * size, ay + uy * size);
+    ctx.lineTo(ax - ux * size * 0.7 - uy * size * 0.65, ay - uy * size * 0.7 + ux * size * 0.65);
+    ctx.lineTo(ax - ux * size * 0.7 + uy * size * 0.65, ay - uy * size * 0.7 - ux * size * 0.65);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawLightSource(ctx, x, y, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /**
+   * 共享双波叠加示波器：支持 three-row（肥皂膜/增反增透）和 compact-two-row（验平迷你示波器）
+   * 严格约束在 [y, y+h] 内自适配行距与振幅，确保 1366x768 下绝不撞面板标题与边界。
+   */
+  function drawInterferenceScope(ctx, cfg) {
+    const {
+      x,
+      y,
+      w,
+      h,
+      mode = 'three-row',
+      omegaT,
+      phi1,
+      phi2,
+      p1,
+      p2,
+      wave1Label = '反射波 1',
+      wave2Label = '反射波 2',
+      sumLabel = '叠加合成波',
+      wave1Color = '#38bdf8',
+      wave2Color = '#f59e0b',
+      sumColor = '#e2e8f0',
+      cycles = 3,
+      footerLeft = '',
+      footerRight = '',
+      footerRightColor = '#cbd5e1',
+    } = cfg;
+
+    if (w < 60 || h < 90) return;
+
+    const pOverlap = Math.min(p1, p2);
+    const phase1 = omegaT + phi1;
+    const phase2 = omegaT + phi2;
+
+    ctx.save();
+    ctx.font = '600 13px "PingFang SC", "Microsoft YaHei", sans-serif';
+
+    if (mode === 'compact-two-row') {
+      const topPad = 20;
+      const botPad = 24;
+      const bodyH = Math.max(48, h - topPad - botPad);
+      const amp = Math.max(7, Math.min(15, bodyH * 0.145));
+      const row1Y = y + topPad + amp + 2;
+      const row2Y = y + h - botPad - amp * 1.35 - 4;
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, row1Y);
+      ctx.lineTo(x + w, row1Y);
+      ctx.moveTo(x, row2Y);
+      ctx.lineTo(x + w, row2Y);
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(sumLabel, x, row1Y - amp - 4);
+
+      drawSineWave(ctx, x, row1Y, w, amp, cycles, phase1, wave1Color, 2.0, false, p1);
+      drawSineWave(ctx, x, row1Y, w, amp, cycles, phase2, wave2Color, 2.0, true, p2);
+      drawSumSineWave(ctx, x, row2Y, w, amp * 1.35, cycles, phase1, phase2, sumColor, 2.8, pOverlap);
+
+      if (footerLeft) {
+        ctx.font = '700 13px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = footerRightColor;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(footerLeft, x, row2Y + amp * 1.35 + 6);
+      }
+      ctx.restore();
+      return;
+    }
+
+    // three-row 模式：顶留 40px（给面板标题）+ 底留 30px（给读数）
+    const topSafe = 42;
+    const botSafe = footerLeft || footerRight ? 34 : 14;
+    const innerH = Math.max(108, h - topSafe - botSafe);
+    const labelH = 16;
+    const slotH = innerH / 3;
+    const amp = Math.max(8, Math.min(24, (slotH - labelH - 8) * 0.36));
+    const sumAmp = Math.min(slotH * 0.44, amp * 1.42);
+
+    const row1Y = y + topSafe + slotH * 0.56;
+    const row2Y = y + topSafe + slotH * 1.56;
+    const row3Y = y + topSafe + slotH * 2.56;
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = 1;
+    [row1Y, row2Y, row3Y].forEach((ry) => {
+      ctx.beginPath();
+      ctx.moveTo(x, ry);
+      ctx.lineTo(x + w, ry);
+      ctx.stroke();
+    });
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = wave1Color;
+    ctx.fillText(wave1Label, x, row1Y - amp - 5);
+    ctx.fillStyle = wave2Color;
+    ctx.fillText(wave2Label, x, row2Y - amp - 5);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText(sumLabel, x, row3Y - sumAmp - 5);
+
+    drawSineWave(ctx, x, row1Y, w, amp, cycles, phase1, wave1Color, 2.4, false, p1);
+    drawSineWave(ctx, x, row2Y, w, amp, cycles, phase2, wave2Color, 2.4, true, p2);
+    drawSumSineWave(ctx, x, row3Y, w, sumAmp, cycles, phase1, phase2, sumColor, 3.2, pOverlap);
+
+    if (footerLeft || footerRight) {
+      const footerY = y + h - 22;
+      ctx.textBaseline = 'middle';
+      if (footerLeft) {
+        ctx.font = '700 15px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'left';
+        ctx.fillText(footerLeft, x, footerY);
+      }
+      if (footerRight) {
+        ctx.font = '700 14px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillStyle = footerRightColor;
+        ctx.textAlign = 'right';
+        ctx.fillText(footerRight, x + w, footerY);
+      }
+    }
+    ctx.restore();
+  }
+
+  /**
+   * 肥皂膜白光拓展视图 1：400–700 nm 可见光反射光谱分布图
+   */
+  function drawWhiteSpectrumPanel(ctx, box, dNm, opdNm, halfWaveLoss) {
+    const padX = 24;
+    const gx = box.x + padX;
+    const gw = box.w - padX * 2;
+    const topSafe = box.y + 58;
+    const botSafe = box.y + box.h - 76;
+    const gh = Math.max(80, botSafe - topSafe);
+    if (gw < 80) return;
+
+    const samples = Physics.whiteSpectrumProfile(opdNm, halfWaveLoss);
+    const mixedRgb = Physics.whiteThinFilmRGB(opdNm, halfWaveLoss);
+
+    ctx.save();
+    // 50% 与 100% 参考横线
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 4]);
+    [0.5, 1.0].forEach((lvl) => {
+      const ly = topSafe + gh * (1 - lvl);
+      ctx.beginPath();
+      ctx.moveTo(gx, ly);
+      ctx.lineTo(gx + gw, ly);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    // 底部坐标基线
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+    ctx.beginPath();
+    ctx.moveTo(gx, topSafe + gh);
+    ctx.lineTo(gx + gw, topSafe + gh);
+    ctx.stroke();
+
+    // 光谱柱状分布
+    const barGap = 2;
+    const barW = Math.max(3, (gw - barGap * (samples.length - 1)) / samples.length);
+    for (let i = 0; i < samples.length; i++) {
+      const s = samples[i];
+      const bx = gx + i * (barW + barGap);
+      const bh = Math.max(2, s.intensity * gh);
+      const by = topSafe + gh - bh;
+      ctx.fillStyle = rgbStr(s.rgb, 0.22 + 0.78 * s.intensity);
+      roundRect(ctx, bx, by, barW, bh, 2);
+      ctx.fill();
+    }
+
+    // 波长刻度
+    ctx.font = '600 12px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.textBaseline = 'top';
+    [400, 500, 600, 700].forEach((wl, idx) => {
+      const tx = gx + ((wl - 400) / 300) * gw;
+      ctx.textAlign = idx === 0 ? 'left' : idx === 3 ? 'right' : 'center';
+      ctx.fillText(`${wl}nm`, tx, topSafe + gh + 6);
+    });
+
+    // 合成色彩与物理读数卡片
+    const swatchY = box.y + box.h - 46;
+    const swatchW = 54;
+    const swatchH = 26;
+    roundRect(ctx, gx, swatchY, swatchW, swatchH, 7);
+    ctx.fillStyle = `rgb(${mixedRgb[0]}, ${mixedRgb[1]}, ${mixedRgb[2]})`;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.font = '700 14px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('探针合成色', gx + swatchW + 10, swatchY + swatchH * 0.5);
+
+    ctx.font = '700 14px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = '#fde68a';
+    ctx.textAlign = 'right';
+    ctx.fillText(`d=${Math.round(dNm)}nm · 2nd=${Math.round(opdNm)}nm`, gx + gw, swatchY + swatchH * 0.5);
+    ctx.restore();
+  }
+
+  /**
+   * 肥皂膜白光拓展视图 2：红 / 绿 / 蓝三色代表波叠加对比
+   */
+  function drawRgbComparisonPanel(ctx, box, dNm, opdNm, halfWaveLoss, omegaT, p1, p2) {
+    const padX = 22;
+    const gx = box.x + padX;
+    const gw = box.w - padX * 2;
+    const topSafe = box.y + 52;
+    const botSafe = box.y + box.h - 48;
+    const innerH = Math.max(108, botSafe - topSafe);
+    const slotH = innerH / 3;
+    const amp = Math.max(8, Math.min(20, (slotH - 22) * 0.42));
+    const pOverlap = Math.min(p1, p2);
+    const mixedRgb = Physics.whiteThinFilmRGB(opdNm, halfWaveLoss);
+
+    ctx.save();
+    Physics.RGB_CHANNELS.forEach((ch, idx) => {
+      const cy = topSafe + slotH * (idx + 0.6);
+      const phi1 = halfWaveLoss ? Math.PI : 0;
+      const phi2 = (2 * Math.PI * opdNm) / ch.wl;
+      const inten = Physics.monoIntensity(opdNm, ch.wl, halfWaveLoss);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(gx, cy);
+      ctx.lineTo(gx + gw, cy);
+      ctx.stroke();
+
+      ctx.font = '600 13px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillStyle = ch.color;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(ch.label, gx, cy - amp - 4);
+
+      ctx.font = '700 13px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`反射强度 ${Math.round(inten * 100)}%`, gx + gw, cy - amp - 4);
+
+      drawSineWave(ctx, gx, cy, gw, amp * 0.72, 2.6, omegaT + phi1, ch.color, 1.1, false, p1);
+      drawSineWave(ctx, gx, cy, gw, amp * 0.72, 2.6, omegaT + phi2, ch.color, 1.1, true, p2);
+      drawSumSineWave(ctx, gx, cy, gw, amp, 2.6, omegaT + phi1, omegaT + phi2, ch.color, 3.0, pOverlap);
+    });
+
+    const swatchY = box.y + box.h - 40;
+    roundRect(ctx, gx, swatchY, 48, 22, 6);
+    ctx.fillStyle = `rgb(${mixedRgb[0]}, ${mixedRgb[1]}, ${mixedRgb[2]})`;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.font = '700 13px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('三色强度错开 → 混合彩色条纹', gx + 58, swatchY + 11);
+
+    ctx.font = '700 13px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = '#fde68a';
+    ctx.textAlign = 'right';
+    ctx.fillText(`d=${Math.round(dNm)}nm`, gx + gw, swatchY + 11);
+    ctx.restore();
+  }
+
+  return {
+    rgbStr,
+    syncCanvasSize,
+    roundRect,
+    drawPanelBox,
+    drawPillLabel,
+    segProgress,
+    drawSineWave,
+    drawSumSineWave,
+    drawRayWaveByPhase,
+    drawDirectionArrow,
+    drawLightSource,
+    drawInterferenceScope,
+    drawWhiteSpectrumPanel,
+    drawRgbComparisonPanel,
+  };
+})();
+
+
+// ===== src/app.js =====
+/**
+ * 高二物理 · 光学实验室主控框架
+ * 支持插件化实验注册（OpticsApp.register）、专题下拉目录、左右翻页、全局暂停/重发与焦点防误触
+ */
+window.OpticsApp = (function () {
+  'use strict';
+
+  const registry = [];
+  const moduleMap = Object.create(null);
+
+  let activeId = null;
+  let paused = false;
+  let lastTime = performance.now();
+
+  let btnPlayPause;
+  let btnReplay;
+  let btnFormula;
+  let btnPrevExp;
+  let btnNextExp;
+  let btnChapterMenu;
+  let chapterDropdown;
+  let activeCatEl;
+  let activeNumEl;
+  let activeTitleEl;
+  let drawerEl;
+  let drawerTitleEl;
+  let drawerBodyEl;
+
+  function register(mod) {
+    if (!mod || !mod.id) return;
+    moduleMap[mod.id] = mod;
+    registry.push(mod);
+  }
+
+  function blurControl(el) {
+    if (el && typeof el.blur === 'function') {
+      el.blur();
+    }
+  }
+
+  function setPaused(nextPaused) {
+    paused = Boolean(nextPaused);
+    if (btnPlayPause) {
+      btnPlayPause.textContent = paused ? '▶ 继续' : '⏸ 暂停';
+      btnPlayPause.classList.toggle('paused', paused);
+    }
+  }
+
+  function requestPlay() {
+    if (paused) setPaused(false);
+  }
+
+  function isPaused() {
+    return paused;
+  }
+
+  function triggerReplay() {
+    setPaused(false);
+    const mod = moduleMap[activeId];
+    if (mod && typeof mod.replay === 'function') {
+      mod.replay();
+    }
+  }
+
+  function renderFormulaDrawer() {
+    const mod = moduleMap[activeId];
+    if (!mod || !drawerTitleEl || !drawerBodyEl) return;
+    const info = typeof mod.getFormulaHtml === 'function' ? mod.getFormulaHtml() : null;
+    if (info) {
+      drawerTitleEl.textContent = info.title;
+      drawerBodyEl.innerHTML = info.html;
+    }
+  }
+
+  function refreshFormulaDrawerIfOpen() {
+    if (drawerEl && !drawerEl.classList.contains('hidden')) {
+      renderFormulaDrawer();
+    }
+  }
+
+  function closeChapterDropdown() {
+    if (!chapterDropdown || !btnChapterMenu) return;
+    chapterDropdown.classList.add('hidden');
+    btnChapterMenu.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleChapterDropdown() {
+    if (!chapterDropdown || !btnChapterMenu) return;
+    const willOpen = chapterDropdown.classList.contains('hidden');
+    chapterDropdown.classList.toggle('hidden', !willOpen);
+    btnChapterMenu.setAttribute('aria-expanded', String(willOpen));
+  }
+
+  function buildChapterDropdown() {
+    if (!chapterDropdown) return;
+    const groups = new Map();
+    registry.forEach((mod) => {
+      const cat = mod.category || '光学专题';
+      if (!groups.has(cat)) groups.set(cat, []);
+      groups.get(cat).push(mod);
+    });
+
+    let html = '';
+    groups.forEach((items, cat) => {
+      html += `<div class="dropdown-group">`;
+      html += `<div class="dropdown-group-title">${cat}</div>`;
+      items.forEach((m) => {
+        html += `<button class="dropdown-item" type="button" data-exp-id="${m.id}">`;
+        html += `<span class="dropdown-num">${m.num}</span>`;
+        html += `<span class="dropdown-name">${m.title}</span>`;
+        html += `</button>`;
+      });
+      html += `</div>`;
+    });
+    html += `<div class="dropdown-footer-hint">后续可扩展：双缝干涉 · 单缝衍射 · 全反射 · 偏振</div>`;
+    chapterDropdown.innerHTML = html;
+
+    chapterDropdown.querySelectorAll('.dropdown-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectModule(btn.dataset.expId);
+        closeChapterDropdown();
+        blurControl(btn);
+      });
+    });
+  }
+
+  function selectModule(id, shouldReplay = true) {
+    if (!moduleMap[id]) return;
+    if (activeId && activeId !== id && moduleMap[activeId] && typeof moduleMap[activeId].onLeave === 'function') {
+      moduleMap[activeId].onLeave();
+    }
+
+    activeId = id;
+    const mod = moduleMap[id];
+
+    registry.forEach((m) => {
+      const panel = document.getElementById(m.panelId);
+      if (panel) panel.classList.toggle('active', m.id === id);
+    });
+
+    if (activeCatEl) activeCatEl.textContent = mod.category;
+    if (activeNumEl) activeNumEl.textContent = mod.num;
+    if (activeTitleEl) activeTitleEl.textContent = mod.title;
+
+    if (chapterDropdown) {
+      chapterDropdown.querySelectorAll('.dropdown-item').forEach((item) => {
+        item.classList.toggle('active', item.dataset.expId === id);
+      });
+    }
+
+    if (typeof mod.onEnter === 'function') {
+      mod.onEnter();
+    }
+
+    renderFormulaDrawer();
+    if (shouldReplay) {
+      triggerReplay();
+    }
+  }
+
+  function stepRelativeModule(delta) {
+    if (registry.length <= 1) return;
+    const idx = registry.findIndex((m) => m.id === activeId);
+    const nextIdx = (idx + delta + registry.length) % registry.length;
+    selectModule(registry[nextIdx].id);
+  }
+
+  function toggleFormulaDrawer(forceClose = false) {
+    if (!drawerEl || !btnFormula) return;
+    const shouldOpen = forceClose ? false : drawerEl.classList.contains('hidden');
+    drawerEl.classList.toggle('hidden', !shouldOpen);
+    drawerEl.setAttribute('aria-hidden', String(!shouldOpen));
+    btnFormula.classList.toggle('open', shouldOpen);
+    if (shouldOpen) renderFormulaDrawer();
+  }
+
+  function attachFocusHygiene() {
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (btn) blurControl(btn);
+
+      if (chapterDropdown && !chapterDropdown.classList.contains('hidden')) {
+        if (!e.target.closest('.chapter-switcher')) {
+          closeChapterDropdown();
+        }
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      const input = e.target.closest('input[type="range"], input[type="checkbox"]');
+      if (input) blurControl(input);
+    });
+
+    document.addEventListener('pointerup', (e) => {
+      const range = e.target.closest('input[type="range"]');
+      if (range) blurControl(range);
+    });
+  }
+
+  function init() {
+    registry.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    btnPlayPause = document.getElementById('btn-play-pause');
+    btnReplay = document.getElementById('btn-replay');
+    btnFormula = document.getElementById('btn-formula');
+    btnPrevExp = document.getElementById('btn-prev-exp');
+    btnNextExp = document.getElementById('btn-next-exp');
+    btnChapterMenu = document.getElementById('btn-chapter-menu');
+    chapterDropdown = document.getElementById('chapter-dropdown');
+    activeCatEl = document.getElementById('active-exp-cat');
+    activeNumEl = document.getElementById('active-exp-num');
+    activeTitleEl = document.getElementById('active-exp-title');
+    drawerEl = document.getElementById('formula-drawer');
+    drawerTitleEl = document.getElementById('drawer-title');
+    drawerBodyEl = document.getElementById('drawer-body');
+    const btnCloseDrawer = document.getElementById('drawer-close');
+
+    buildChapterDropdown();
+    registry.forEach((m) => m.init());
+
+    btnPrevExp.addEventListener('click', () => stepRelativeModule(-1));
+    btnNextExp.addEventListener('click', () => stepRelativeModule(1));
+    btnChapterMenu.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleChapterDropdown();
+    });
+
+    btnPlayPause.addEventListener('click', () => setPaused(!paused));
+    btnReplay.addEventListener('click', triggerReplay);
+    btnFormula.addEventListener('click', () => toggleFormulaDrawer(false));
+    btnCloseDrawer.addEventListener('click', () => toggleFormulaDrawer(true));
+
+    attachFocusHygiene();
+
+    window.addEventListener('keydown', (e) => {
+      const tag = e.target ? e.target.tagName : '';
+      const type = e.target && e.target.type ? e.target.type.toLowerCase() : '';
+      const isTextEntry =
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        (tag === 'INPUT' && ['text', 'search', 'number', 'email', 'password', 'url', 'tel'].includes(type));
+      if (isTextEntry) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        blurControl(document.activeElement);
+        setPaused(!paused);
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        blurControl(document.activeElement);
+        triggerReplay();
+      } else if (e.key === 'Escape') {
+        closeChapterDropdown();
+        toggleFormulaDrawer(true);
+      }
+    });
+
+    if (registry.length > 0) {
+      selectModule(registry[0].id, false);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+    const mod = moduleMap[activeId];
+    if (mod) {
+      if (!paused) {
+        mod.step(dt);
+      }
+      mod.render();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('DOMContentLoaded', init);
+
+  return {
+    register,
+    requestPlay,
+    isPaused,
+    refreshFormulaDrawerIfOpen,
+    blurControl,
+  };
+})();
+
+
+// ===== src/exp-coating.js =====
+/**
+ * 模块 03：增反膜与增透膜
+ * 保持高中标准折射率条件 n₀(1.00) < n₁(1.38) < n₂(1.52)；
+ * 主画布显示清晰教学放大能量示意，真实单层菲涅耳反射率收进默认折叠的 fx 公式抽屉。
+ */
+(function () {
+  'use strict';
+
+  const Physics = window.OpticsPhysics;
+  const Render = window.OpticsRender;
+  const App = window.OpticsApp;
+
+  const state = {
+    wavelength0: 550,
+    dNm: 100,
+    time: 0,
+    frontTime: 0,
+    challengeMode: false,
+    mission: null,
+    missionDone: false,
+    streak: 0,
+  };
+
+  let canvas;
+  let badgeEl;
+  let dInput;
+  let dVal;
+  let wlInput;
+  let wlVal;
+  let wlGroup;
+  let presetsGroup;
+  let btnAR;
+  let btnHR;
+  let challengeBtn;
+  let challengeBar;
+  let promptEl;
+  let submitBtn;
+  let nextBtn;
+  let feedbackEl;
+  let feedbackText;
+  let streakEl;
+
+  function init() {
+    canvas = document.getElementById('canvas-coating');
+    badgeEl = document.getElementById('coating-status-badge');
+    dInput = document.getElementById('coating-d');
+    dVal = document.getElementById('coating-d-val');
+    wlInput = document.getElementById('coating-wl');
+    wlVal = document.getElementById('coating-wl-val');
+    wlGroup = document.getElementById('coating-wl-group');
+    presetsGroup = document.getElementById('coating-presets-group');
+
+    btnAR = document.getElementById('coating-preset-ar');
+    btnHR = document.getElementById('coating-preset-hr');
+    challengeBtn = document.getElementById('coating-challenge-btn');
+    challengeBar = document.getElementById('coating-challenge-bar');
+    promptEl = document.getElementById('coating-challenge-prompt');
+    submitBtn = document.getElementById('coating-submit-btn');
+    nextBtn = document.getElementById('coating-next-btn');
+    feedbackEl = document.getElementById('coating-feedback');
+    feedbackText = document.getElementById('coating-feedback-text');
+    streakEl = document.getElementById('coating-streak');
+
+    setToExactRatio(0.25);
+
+    dInput.addEventListener('input', () => {
+      let val = Number(dInput.value);
+      if (!state.challengeMode) {
+        const lMed = getLambdaMed();
+        const snapAR = Math.round(lMed * 0.25);
+        const snapHR = Math.round(lMed * 0.50);
+        if (Math.abs(val - snapAR) <= 4) val = snapAR;
+        else if (Math.abs(val - snapHR) <= 4) val = snapHR;
+        dInput.value = String(val);
+      }
+      state.dNm = val;
+      updateLabels();
+    });
+
+    wlInput.addEventListener('input', () => {
+      state.wavelength0 = Number(wlInput.value);
+      wlVal.textContent = `${state.wavelength0} nm`;
+      updateLabels();
+    });
+
+    btnAR.addEventListener('click', () => setToExactRatio(0.25));
+    btnHR.addEventListener('click', () => setToExactRatio(0.50));
+    challengeBtn.addEventListener('click', toggleChallenge);
+    submitBtn.addEventListener('click', submitChallenge);
+    nextBtn.addEventListener('click', nextMission);
+  }
+
+  function replay() {
+    state.frontTime = 0;
+  }
+
+  function getLambdaMed() {
+    return state.wavelength0 / Physics.N_COATING_FILM;
+  }
+
+  function setToExactRatio(ratio) {
+    state.dNm = Math.round(getLambdaMed() * ratio);
+    dInput.value = String(state.dNm);
+    updateLabels();
+  }
+
+  function updateLabels() {
+    const lMed = getLambdaMed();
+    const ratio = state.dNm / lMed;
+    if (state.challengeMode) {
+      dVal.textContent = `${state.dNm} nm`;
+    } else {
+      dVal.textContent = `${state.dNm} nm (${ratio.toFixed(2)} λ介)`;
+      if (Math.abs(ratio - 0.25) < 0.025) {
+        badgeEl.textContent = '✨ 最小厚度增透膜 · 2d = λ介/2，反射波反相抵消，折射光最强';
+      } else if (Math.abs(ratio - 0.50) < 0.025) {
+        badgeEl.textContent = '✨ 最小厚度增反膜 · 2d = λ介，反射波同相增强，反射光最强';
+      } else {
+        badgeEl.textContent = '拖动膜厚 d，观察双波叠加与能量分配';
+      }
+    }
+    App.refreshFormulaDrawerIfOpen();
+  }
+
+  function toggleChallenge() {
+    state.challengeMode = !state.challengeMode;
+    challengeBtn.classList.toggle('active', state.challengeMode);
+    challengeBtn.textContent = state.challengeMode ? '✕ 退出挑战' : '🎯 镀膜挑战';
+    challengeBar.classList.toggle('hidden', !state.challengeMode);
+    presetsGroup.classList.toggle('hidden', state.challengeMode);
+    wlGroup.classList.toggle('disabled', state.challengeMode);
+
+    if (state.challengeMode) {
+      state.streak = 0;
+      streakEl.textContent = '0';
+      nextMission();
+    } else {
+      updateLabels();
+    }
+  }
+
+  function nextMission() {
+    const type = Math.random() < 0.5 ? 'ar' : 'hr';
+    const wls = [460, 500, 550, 600, 650];
+    const wl = wls[Math.floor(Math.random() * wls.length)];
+    state.mission = { type, wl };
+    state.missionDone = false;
+    state.wavelength0 = wl;
+    wlInput.value = String(wl);
+    wlVal.textContent = `${wl} nm`;
+
+    state.dNm = Physics.pickCoatingChallengeStartD(wl, type);
+    dInput.value = String(state.dNm);
+
+    const targetName = type === 'ar' ? '最小厚度增透膜' : '最小厚度增反膜';
+    promptEl.innerHTML = `任务：为 <strong>${wl} nm</strong> 入射光（n₁=1.38）调出 <strong>${targetName}</strong>`;
+    badgeEl.textContent = '镀膜挑战中 · 观察波形叠加或心算最小厚度 d';
+    submitBtn.classList.remove('hidden');
+    nextBtn.classList.add('hidden');
+    feedbackEl.classList.add('hidden');
+    feedbackEl.classList.remove('ok', 'err');
+    state.frontTime = 0;
+    App.requestPlay();
+    updateLabels();
+  }
+
+  function submitChallenge() {
+    if (!state.mission || state.missionDone) return;
+    const res = Physics.classifyCoatingSubmission(state.dNm, state.wavelength0, state.mission.type);
+
+    state.missionDone = true;
+    submitBtn.classList.add('hidden');
+    nextBtn.classList.remove('hidden');
+    feedbackEl.classList.remove('hidden');
+
+    if (res.status === 'pass') {
+      state.streak += 1;
+      feedbackText.textContent = `✓ 质检通过！最佳最小厚度 d ≈ ${Math.round(res.targetD)} nm`;
+      feedbackEl.classList.add('ok');
+    } else if (res.status === 'higher_order') {
+      state.streak = 0;
+      feedbackText.textContent = `✕ 偏厚了！你调到了第 ${res.order} 阶（${res.matchedRatio.toFixed(2)} λ介），最小厚度应为 ${Math.round(res.targetD)} nm`;
+      feedbackEl.classList.add('err');
+    } else {
+      state.streak = 0;
+      feedbackText.textContent = `✕ 未达标！目标最小厚度应为 ${Math.round(res.targetD)} nm`;
+      feedbackEl.classList.add('err');
+    }
+    streakEl.textContent = String(state.streak);
+  }
+
+  function step(dt) {
+    state.time += dt;
+    state.frontTime += dt;
+  }
+
+  function render() {
+    const { ctx, w, h } = Render.syncCanvasSize(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = 20;
+    const topOffset = 52;
+    const bottomReserve = state.challengeMode ? 76 : 16;
+    const usableH = Math.max(240, h - topOffset - bottomReserve);
+    const usableW = Math.max(480, w - pad * 2);
+    const gap = 16;
+
+    const leftW = Math.floor(usableW * 0.54);
+    const rightW = usableW - leftW - gap;
+    const leftBox = { x: pad, y: topOffset, w: leftW, h: usableH };
+    const rightTopH = Math.floor(usableH * 0.62);
+    const rightBotH = usableH - rightTopH - gap;
+    const rightTopBox = { x: pad + leftW + gap, y: topOffset, w: rightW, h: rightTopH };
+    const rightBotBox = { x: pad + leftW + gap, y: topOffset + rightTopH + gap, w: rightW, h: rightBotH };
+
+    Render.drawPanelBox(ctx, leftBox.x, leftBox.y, leftBox.w, leftBox.h, '三层光学介质 · 反射与折射光波传播');
+    Render.drawPanelBox(ctx, rightTopBox.x, rightTopBox.y, rightTopBox.w, rightTopBox.h, '双反射波实时叠加');
+    Render.drawPanelBox(ctx, rightBotBox.x, rightBotBox.y, rightBotBox.w, rightBotBox.h, '干涉强度示意分配（能量守恒）');
+
+    const ev = Physics.evaluateCoating(state.dNm, state.wavelength0);
+    const monoRGB = Physics.wavelengthToRGB(state.wavelength0);
+    const omegaT = state.time * 4.5;
+
+    // ==================== 1. 左侧：三层介质 + 逐段推进的真实行波 ====================
+    const mx = leftBox.x + 22;
+    const mw = leftBox.w - 44;
+    const airTop = leftBox.y + 46;
+    const airH = usableH * 0.35;
+    const filmY = airTop + airH;
+    const filmH = Math.max(34, Math.min(usableH * 0.28, 26 + state.dNm * 0.24));
+    const subY = filmY + filmH;
+    const subH = Math.max(46, leftBox.y + leftBox.h - subY - 16);
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+    ctx.fillRect(mx, filmY, mw, filmH);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(mx, filmY);
+    ctx.lineTo(mx + mw, filmY);
+    ctx.moveTo(mx, subY);
+    ctx.lineTo(mx + mw, subY);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.fillRect(mx, subY, mw, subH);
+
+    ctx.font = '600 14px "PingFang SC", sans-serif';
+    ctx.fillStyle = '#94a3b8';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`空气  n₀ = ${Physics.N_AIR.toFixed(2)}`, mx + 10, airTop + 14);
+    ctx.fillStyle = '#fde68a';
+    ctx.fillText(`薄膜  n₁ = ${Physics.N_COATING_FILM.toFixed(2)}`, mx + 10, filmY + filmH * 0.5);
+    ctx.fillStyle = '#7dd3fc';
+    ctx.fillText(`基底  n₂ = ${Physics.N_COATING_GLASS.toFixed(2)}`, mx + 10, subY + 20);
+
+    const dimX = mx + mw - 32;
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(dimX, filmY);
+    ctx.lineTo(dimX, subY);
+    ctx.moveTo(dimX - 5, filmY + 1);
+    ctx.lineTo(dimX + 5, filmY + 1);
+    ctx.moveTo(dimX - 5, subY - 1);
+    ctx.lineTo(dimX + 5, subY - 1);
+    ctx.stroke();
+    ctx.font = '700 15px Georgia, serif';
+    ctx.fillStyle = '#fde68a';
+    ctx.textAlign = 'right';
+    ctx.fillText('d', dimX - 9, filmY + filmH * 0.5);
+
+    // 窄屏安全约束：确保反射光束 2 绝不与右侧膜厚标尺 d 重叠
+    const airDx = Math.min(airH * 0.52, mw * 0.19);
+    const dxInFilm = Math.min(filmH * 0.38, mw * 0.10);
+    const hit1X = mx + mw * 0.42;
+    const hit1Y = filmY;
+    const incStartX = Math.max(mx + 18, hit1X - airDx);
+    const incStartY = airTop + 10;
+    const ref1EndX = hit1X + airDx;
+    const ref1EndY = airTop + 10;
+
+    const hit2X = hit1X + dxInFilm;
+    const hit2Y = subY;
+    const exitX = hit2X + dxInFilm;
+    const exitY = filmY;
+    const ref2EndX = Math.min(dimX - 30, exitX + airDx);
+    const ref2EndY = airTop + 10;
+
+    const transEndX = Math.min(mx + mw - 40, hit2X + subH * 0.44);
+    const transEndY = subY + subH - 8;
+
+    const incDur = 0.92;
+    const halfFilmDur = 0.34 + Math.min(0.45, ev.ratio * 0.35);
+    const refDur = 0.92;
+    const transDur = 0.72;
+
+    const pInc = Render.segProgress(state.frontTime, 0, incDur);
+    const pRef1 = Render.segProgress(state.frontTime, incDur, refDur);
+    const pFilmGo = Render.segProgress(state.frontTime, incDur, halfFilmDur);
+    const pFilmBack = Render.segProgress(state.frontTime, incDur + halfFilmDur, halfFilmDur);
+    const pTrans = Render.segProgress(state.frontTime, incDur + halfFilmDur, transDur);
+    const pRef2 = Render.segProgress(state.frontTime, incDur + 2 * halfFilmDur, refDur);
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(incStartX, incStartY);
+    ctx.lineTo(hit1X, hit1Y);
+    ctx.lineTo(ref1EndX, ref1EndY);
+    ctx.moveTo(hit1X, hit1Y);
+    ctx.lineTo(hit2X, hit2Y);
+    ctx.lineTo(exitX, exitY);
+    ctx.lineTo(ref2EndX, ref2EndY);
+    ctx.moveTo(hit2X, hit2Y);
+    ctx.lineTo(transEndX, transEndY);
+    ctx.stroke();
+
+    Render.drawLightSource(ctx, incStartX, incStartY, Render.rgbStr(monoRGB, 0.95));
+
+    const airDelta = Math.PI * 6;
+    const phiHit1 = Render.drawRayWaveByPhase(
+      ctx, incStartX, incStartY, hit1X, hit1Y,
+      5.8, -omegaT, airDelta, Render.rgbStr(monoRGB, 0.95), 2.5, false, false, pInc, 1
+    );
+    if (pInc > 0.4) Render.drawDirectionArrow(ctx, incStartX, incStartY, hit1X, hit1Y, 0.4, Render.rgbStr(monoRGB, 0.95), 5.5);
+
+    const phiHit2 = Render.drawRayWaveByPhase(
+      ctx, hit1X, hit1Y, hit2X, hit2Y,
+      4.4, phiHit1, ev.opdPhase * 0.5, '#fbbf24', 2.2, false, true, pFilmGo, 1
+    );
+    const phiExit = Render.drawRayWaveByPhase(
+      ctx, hit2X, hit2Y, exitX, exitY,
+      4.4, phiHit2 + Math.PI, ev.opdPhase * 0.5, '#f59e0b', 2.2, false, true, pFilmBack, 1
+    );
+
+    const refAlpha = 0.28 + 0.72 * ev.refFactor;
+    Render.drawRayWaveByPhase(
+      ctx, hit1X, hit1Y, ref1EndX, ref1EndY,
+      5.4, phiHit1 + ev.phi1, airDelta, `rgba(56, 189, 248, ${refAlpha})`, 2.4, false, false, pRef1, 1
+    );
+    Render.drawRayWaveByPhase(
+      ctx, exitX, exitY, ref2EndX, ref2EndY,
+      5.4, phiExit, airDelta, `rgba(245, 158, 11, ${refAlpha})`, 2.4, true, false, pRef2, 1
+    );
+
+    const transAmp = 3.0 + 4.5 * (ev.schematicTransmitPct / 100);
+    const transAlpha = 0.35 + 0.65 * (ev.schematicTransmitPct / 100);
+    Render.drawRayWaveByPhase(
+      ctx, hit2X, hit2Y, transEndX, transEndY,
+      transAmp, phiHit2, Math.PI * 5, Render.rgbStr(monoRGB, transAlpha), 2.5, false, false, pTrans, 1
+    );
+
+    Render.drawPillLabel(ctx, '入射光', incStartX + 26, incStartY + 22, {
+      color: '#e2e8f0',
+      font: '700 13px "PingFang SC", sans-serif',
+    });
+    Render.drawPillLabel(ctx, `反射光 ${ev.schematicReflectPct}%`, (ref1EndX + ref2EndX) * 0.5, ref1EndY + 20, {
+      color: ev.refFactor < 0.15 ? '#94a3b8' : '#fde68a',
+      font: '700 13px "PingFang SC", sans-serif',
+    });
+    Render.drawPillLabel(ctx, `折射光 ${ev.schematicTransmitPct}%`, Math.min(mx + mw - 56, transEndX + 46), transEndY - 12, {
+      color: '#7dd3fc',
+      font: '700 13px "PingFang SC", sans-serif',
+    });
+    ctx.restore();
+
+    // ==================== 2. 右上：双反射波实时叠加（精确不倒相） ====================
+    const pOverlap = Math.min(pRef1, pRef2);
+    const resColor = ev.refFactor < 0.08 ? '#10b981' : ev.refFactor > 0.92 ? '#f59e0b' : '#e2e8f0';
+
+    Render.drawInterferenceScope(ctx, {
+      x: rightTopBox.x + 22,
+      y: rightTopBox.y,
+      w: rightTopBox.w - 44,
+      h: rightTopBox.h,
+      mode: 'three-row',
+      omegaT,
+      phi1: ev.phi1,
+      phi2: ev.phi2,
+      p1: pRef1,
+      p2: pRef2,
+      wave1Label: '反射波 1（前表面 · 半波损失 +π）',
+      wave2Label: '反射波 2（后表面 · +π 与 2d）',
+      sumLabel: '合成反射波',
+      wave1Color: '#38bdf8',
+      wave2Color: '#f59e0b',
+      sumColor: resColor,
+      cycles: 3,
+    });
+
+    // ==================== 3. 右下：实时能量守恒示意分配条 ====================
+    const bx = rightBotBox.x + 22;
+    const bw = rightBotBox.w - 44;
+    const barY = rightBotBox.y + rightBotBox.h * 0.48;
+    const barH = 26;
+
+    ctx.save();
+    const refW = (bw * ev.schematicReflectPct) / 100;
+    const transW = bw - refW;
+
+    ctx.beginPath();
+    Render.roundRect(ctx, bx, barY, bw, barH, 8);
+    ctx.save();
+    ctx.clip();
+
+    if (pOverlap < 0.08) {
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
+      ctx.fillRect(bx, barY, bw, barH);
+    } else {
+      if (refW > 0.5) {
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(bx, barY, refW, barH);
+      }
+      if (transW > 0.5) {
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(bx + refW, barY, transW, barH);
+      }
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.lineWidth = 1.2;
+    Render.roundRect(ctx, bx, barY, bw, barH, 8);
+    ctx.stroke();
+
+    ctx.font = '700 14px "PingFang SC", sans-serif';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = '#fbbf24';
+    ctx.textAlign = 'left';
+    ctx.fillText(`反射光 ${ev.schematicReflectPct}%`, bx, barY - 8);
+
+    ctx.fillStyle = '#34d399';
+    ctx.textAlign = 'right';
+    ctx.fillText(`折射光 ${ev.schematicTransmitPct}%`, bx + bw, barY - 8);
+
+    let tag = '过渡态';
+    let tagColor = '#94a3b8';
+    if (pOverlap < 0.08) {
+      tag = '光波传播中…';
+    } else if (ev.refFactor < 0.05) {
+      tag = '增透最佳 · 反射抵消，透射最强';
+      tagColor = '#34d399';
+    } else if (ev.refFactor > 0.95) {
+      tag = '增反最佳 · 反射加强，透射减弱';
+      tagColor = '#fbbf24';
+    }
+    ctx.font = '700 14px "PingFang SC", sans-serif';
+    ctx.fillStyle = tagColor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(tag, bx + bw * 0.5, barY + barH + 12);
+    ctx.restore();
+  }
+
+  function getFormulaHtml() {
+    const ev = Physics.evaluateCoating(state.dNm, state.wavelength0);
+    return {
+      title: '增反膜与增透膜 · 核心公式',
+      html: `
+        <div class="formula-card">
+          <h4>能量守恒</h4>
+          <div class="formula-math">入射光能量 = 反射光能量 + 折射光能量</div>
+        </div>
+        <div class="formula-card">
+          <h4>增透膜（减弱反射，增强折射）</h4>
+          <div class="formula-math">最小厚度：2d = λ介 / 2 &nbsp;⇒&nbsp; d = λ介 / 4</div>
+        </div>
+        <div class="formula-card">
+          <h4>增反膜（增强反射，减弱折射）</h4>
+          <div class="formula-math">最小厚度：2d = λ介 &nbsp;⇒&nbsp; d = λ介 / 2</div>
+        </div>
+        <div class="formula-card">
+          <h4>真实物理参考（n₀=1.00 / n₁=1.38 / n₂=1.52）</h4>
+          <div style="font-size:13.5px; color:#94a3b8;">
+            当前膜厚 d=${state.dNm} nm 下单层菲涅耳反射率
+            <strong style="color:#fde68a;">R = ${(ev.fresnelReflectance * 100).toFixed(2)}%</strong>，透射率
+            <strong style="color:#34d399;">T = ${(ev.fresnelTransmittance * 100).toFixed(2)}%</strong>（主画布能量条为教学放大示意）。
+          </div>
+        </div>
+      `,
+    };
+  }
+
+  App.register({
+    id: 'coating',
+    order: 3,
+    num: '03',
+    category: '光的干涉',
+    title: '增反与增透膜',
+    panelId: 'panel-coating',
+    init,
+    step,
+    render,
+    replay,
+    getFormulaHtml,
+  });
+})();
+
+
+// ===== src/exp-flatness.js =====
+/**
+ * 模块 02：光学验平（劈尖空气膜干涉 · 头凹屁股凸）
+ * 薄片厚度采用真实物理微米单位（0.90–4.20 μm），严格保证 2d 光程差、波长耦合与防穿模。
+ */
+(function () {
+  'use strict';
+
+  const Physics = window.OpticsPhysics;
+  const Render = window.OpticsRender;
+  const App = window.OpticsApp;
+
+  const GRID_N = 120;
+
+  const state = {
+    brush: 'concave',
+    shimUm: 1.83,
+    wavelength: 610,
+    profileNm: new Float32Array(GRID_N),
+    painting: false,
+    draggingProbe: false,
+    probeU: 0.35,
+    time: 0,
+    frontTime: 0,
+    challengeMode: false,
+    challengeAnswer: null,
+    challengeSpotX: 0.5,
+    challengeRevealed: false,
+    streak: 0,
+    layout: null,
+    dirty: true,
+    fringeCache: null,
+  };
+
+  let canvas;
+  let badgeEl;
+  let shimInput;
+  let shimVal;
+  let wlInput;
+  let wlVal;
+  let challengeBtn;
+  let challengeBar;
+  let guessBtnsWrap;
+  let feedbackEl;
+  let feedbackText;
+  let nextBtn;
+  let streakEl;
+  let toolsGroup;
+  let presetsGroup;
+
+  function updateShimReadout() {
+    const halfWaves = (state.shimUm * 1000) / (state.wavelength * 0.5);
+    shimVal.textContent = `${state.shimUm.toFixed(2)} μm (${halfWaves.toFixed(1)} λ/2)`;
+  }
+
+  function init() {
+    canvas = document.getElementById('canvas-flatness');
+    badgeEl = document.getElementById('flatness-status-badge');
+    shimInput = document.getElementById('flatness-shim');
+    shimVal = document.getElementById('flatness-shim-val');
+    wlInput = document.getElementById('flatness-wl');
+    wlVal = document.getElementById('flatness-wl-val');
+
+    challengeBtn = document.getElementById('flatness-challenge-btn');
+    challengeBar = document.getElementById('flatness-challenge-bar');
+    guessBtnsWrap = document.getElementById('flatness-guess-btns');
+    feedbackEl = document.getElementById('flatness-feedback');
+    feedbackText = document.getElementById('flatness-feedback-text');
+    nextBtn = document.getElementById('flatness-next-btn');
+    streakEl = document.getElementById('flatness-streak');
+    toolsGroup = document.getElementById('flatness-tools-group');
+    presetsGroup = document.getElementById('flatness-presets-group');
+
+    applyPreset('classic');
+    updateShimReadout();
+
+    document.querySelectorAll('#flatness-brush-mode .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#flatness-brush-mode .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.brush = btn.dataset.brush;
+      });
+    });
+
+    document.querySelectorAll('#panel-flatness [data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    shimInput.addEventListener('input', () => {
+      state.shimUm = Number(shimInput.value);
+      state.dirty = true;
+      updateShimReadout();
+    });
+
+    wlInput.addEventListener('input', () => {
+      state.wavelength = Number(wlInput.value);
+      wlVal.textContent = `${state.wavelength} nm`;
+      state.dirty = true;
+      updateShimReadout();
+    });
+
+    challengeBtn.addEventListener('click', toggleChallenge);
+
+    document.querySelectorAll('#flatness-guess-btns .guess-btn').forEach((btn) => {
+      btn.addEventListener('click', () => handleGuess(btn.dataset.guess));
+    });
+
+    nextBtn.addEventListener('click', nextChallengeRound);
+
+    const sculptAt = (x, y) => {
+      if (state.challengeMode || !state.layout) return;
+      const { plateX, plateW, plateBY } = state.layout;
+      if (x >= plateX && x <= plateX + plateW && Math.abs(y - plateBY) <= 64) {
+        const u = (x - plateX) / plateW;
+        const centerIdx = u * (GRID_N - 1);
+        const radius = 8.5;
+        for (let i = 2; i < GRID_N - 2; i++) {
+          const dist = Math.abs(i - centerIdx);
+          if (dist < radius * 2.4) {
+            const wgt = Math.exp(-(dist * dist) / (2 * (radius * 0.55) * (radius * 0.55)));
+            const uNode = i / (GRID_N - 1);
+            if (state.brush === 'concave') {
+              state.profileNm[i] = Math.max(-680, state.profileNm[i] - 46 * wgt);
+            } else if (state.brush === 'convex') {
+              const rawNext = state.profileNm[i] + 46 * wgt;
+              state.profileNm[i] = Physics.clampFlatnessDefectNm(uNode, state.shimUm, rawNext);
+            } else {
+              state.profileNm[i] *= 1 - 0.35 * wgt;
+            }
+          }
+        }
+        state.dirty = true;
+      }
+    };
+
+    const moveProbeTo = (x) => {
+      if (!state.layout) return;
+      const { plateX, plateW } = state.layout;
+      state.probeU = Math.max(0.06, Math.min(0.94, (x - plateX) / plateW));
+    };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!state.layout) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const { topBox } = state.layout;
+
+      if (!state.challengeMode && y >= topBox.y && y <= topBox.y + topBox.h) {
+        state.draggingProbe = true;
+        canvas.setPointerCapture(e.pointerId);
+        moveProbeTo(x);
+      } else if (!state.challengeMode) {
+        state.painting = true;
+        canvas.setPointerCapture(e.pointerId);
+        sculptAt(x, y);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.layout) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (state.draggingProbe) {
+        moveProbeTo(x);
+      } else if (state.painting) {
+        sculptAt(x, y);
+      } else if (!state.challengeMode) {
+        const { topBox, plateX, plateW, plateBY } = state.layout;
+        if (y >= topBox.y && y <= topBox.y + topBox.h && x >= plateX && x <= plateX + plateW) {
+          canvas.style.cursor = 'ew-resize';
+        } else if (x >= plateX && x <= plateX + plateW && Math.abs(y - plateBY) <= 64) {
+          canvas.style.cursor = 'crosshair';
+        } else {
+          canvas.style.cursor = 'default';
+        }
+      } else {
+        canvas.style.cursor = 'default';
+      }
+    });
+
+    const stopPointer = () => {
+      state.painting = false;
+      state.draggingProbe = false;
+    };
+    canvas.addEventListener('pointerup', stopPointer);
+    canvas.addEventListener('pointercancel', stopPointer);
+
+    badgeEl.textContent = '拖动上方红线探针看空气膜光程差 · 拖动下方待测板 B 雕出凹坑或凸起';
+  }
+
+  function onLeave() {
+    state.painting = false;
+    state.draggingProbe = false;
+  }
+
+  function replay() {
+    state.frontTime = 0;
+  }
+
+  function applyPreset(name) {
+    state.profileNm.fill(0);
+    if (name === 'classic') {
+      addGaussianDefect(0.35, -360, 0.065);
+      addGaussianDefect(0.68, +360, 0.065);
+    }
+    state.dirty = true;
+  }
+
+  function addGaussianDefect(centerU, ampNm, sigmaU) {
+    for (let i = 0; i < GRID_N; i++) {
+      const u = i / (GRID_N - 1);
+      const du = u - centerU;
+      state.profileNm[i] += ampNm * Math.exp(-(du * du) / (2 * sigmaU * sigmaU));
+    }
+    state.dirty = true;
+  }
+
+  function toggleChallenge() {
+    state.challengeMode = !state.challengeMode;
+    challengeBtn.classList.toggle('active', state.challengeMode);
+    challengeBtn.textContent = state.challengeMode ? '✕ 退出挑战' : '🎯 盲盒验平';
+    challengeBar.classList.toggle('hidden', !state.challengeMode);
+    toolsGroup.classList.toggle('hidden', state.challengeMode);
+    presetsGroup.classList.toggle('hidden', state.challengeMode);
+
+    if (state.challengeMode) {
+      state.streak = 0;
+      streakEl.textContent = '0';
+      badgeEl.textContent = '盲盒验平模式 · 剖面已遮挡，凭条纹弯曲判断凹凸';
+      nextChallengeRound();
+    } else {
+      badgeEl.textContent = '拖动上方红线探针看空气膜光程差 · 拖动下方待测板 B 雕出凹坑或凸起';
+      applyPreset('classic');
+      state.frontTime = 0;
+      App.requestPlay();
+    }
+  }
+
+  function nextChallengeRound() {
+    state.profileNm.fill(0);
+    state.challengeRevealed = false;
+    state.challengeAnswer = Math.random() < 0.5 ? 'concave' : 'convex';
+    state.challengeSpotX = 0.38 + Math.random() * 0.32;
+    state.probeU = state.challengeSpotX;
+
+    const maxSafeConvex = 0.65 * state.shimUm * 1000 * state.challengeSpotX;
+    const rawAmp = (1.0 + Math.random() * 0.45) * (state.wavelength * 0.5);
+    const ampNm = state.challengeAnswer === 'concave'
+      ? -Math.min(520, rawAmp)
+      : Math.min(maxSafeConvex, rawAmp);
+    addGaussianDefect(state.challengeSpotX, ampNm, 0.068);
+
+    guessBtnsWrap.classList.remove('hidden');
+    feedbackEl.classList.add('hidden');
+    feedbackEl.classList.remove('ok', 'err');
+  }
+
+  function handleGuess(guess) {
+    if (state.challengeRevealed) return;
+    state.challengeRevealed = true;
+    state.frontTime = 0;
+    App.requestPlay();
+    const correct = guess === state.challengeAnswer;
+    if (correct) {
+      state.streak += 1;
+      feedbackText.textContent =
+        state.challengeAnswer === 'concave'
+          ? '✓ 正确！条纹偏向“头”→ 此处凹陷'
+          : '✓ 正确！条纹偏向“屁股”→ 此处凸起';
+      feedbackEl.classList.add('ok');
+    } else {
+      state.streak = 0;
+      feedbackText.textContent =
+        state.challengeAnswer === 'concave'
+          ? '✕ 错了！条纹偏向“头”→ 实际为凹陷'
+          : '✕ 错了！条纹偏向“屁股”→ 实际为凸起';
+      feedbackEl.classList.add('err');
+    }
+    streakEl.textContent = String(state.streak);
+    guessBtnsWrap.classList.add('hidden');
+    feedbackEl.classList.remove('hidden');
+  }
+
+  function sampleProfileNm(u) {
+    const f = Math.max(0, Math.min(GRID_N - 1, u * (GRID_N - 1)));
+    const i0 = Math.floor(f);
+    const i1 = Math.min(GRID_N - 1, i0 + 1);
+    const t = f - i0;
+    return state.profileNm[i0] * (1 - t) + state.profileNm[i1] * t;
+  }
+
+  function getCachedTopFringeCanvas(plateW, viewH, monoRGB) {
+    const imgW = Math.max(140, Math.floor(plateW / 2));
+    const imgH = Math.max(56, Math.floor(viewH / 2));
+    const metaKey = `${imgW}|${imgH}|${state.shimUm.toFixed(3)}|${state.wavelength}`;
+
+    if (!state.dirty && state.fringeCache && state.fringeCache.metaKey === metaKey) {
+      return state.fringeCache.canvas;
+    }
+
+    const off = (state.fringeCache && state.fringeCache.canvas) || document.createElement('canvas');
+    off.width = imgW;
+    off.height = imgH;
+    const octx = off.getContext('2d');
+    const imgData = octx.createImageData(imgW, imgH);
+    const data = imgData.data;
+
+    for (let px = 0; px < imgW; px++) {
+      const u = px / Math.max(1, imgW - 1);
+      const rawDefectCenter = sampleProfileNm(u);
+      for (let py = 0; py < imgH; py++) {
+        const vNorm = (py / Math.max(1, imgH - 1) - 0.5) * 2;
+        const yWeight = Math.exp(-(vNorm * vNorm) / (2 * 0.34 * 0.34));
+        const ev = Physics.evaluateFlatnessAt(u, state.shimUm, rawDefectCenter * yWeight, state.wavelength);
+
+        const idx = (py * imgW + px) * 4;
+        data[idx] = Math.round(monoRGB[0] * ev.intensity);
+        data[idx + 1] = Math.round(monoRGB[1] * ev.intensity);
+        data[idx + 2] = Math.round(monoRGB[2] * ev.intensity);
+        data[idx + 3] = 255;
+      }
+    }
+    octx.putImageData(imgData, 0, 0);
+    state.dirty = false;
+    state.fringeCache = { metaKey, canvas: off };
+    return off;
+  }
+
+  function step(dt) {
+    state.time += dt;
+    state.frontTime += dt;
+  }
+
+  function render() {
+    const { ctx, w, h } = Render.syncCanvasSize(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = 20;
+    const topOffset = 52;
+    const bottomReserve = state.challengeMode ? 76 : 16;
+    const usableH = Math.max(240, h - topOffset - bottomReserve);
+    const usableW = Math.max(480, w - pad * 2);
+
+    const topBoxH = Math.floor(usableH * 0.45);
+    const botBoxH = usableH - topBoxH - 14;
+    const topBox = { x: pad, y: topOffset, w: usableW, h: topBoxH };
+    const botBox = { x: pad, y: topOffset + topBoxH + 14, w: usableW, h: botBoxH };
+
+    Render.drawPanelBox(ctx, topBox.x, topBox.y, topBox.w, topBox.h, '俯视观测 · 干涉条纹（拖动红线探针同步看下方光波）');
+    Render.drawPanelBox(ctx, botBox.x, botBox.y, botBox.w, botBox.h, '侧视剖面 · 空气膜 2d 光程差与双波反射');
+
+    const plateX = pad + Math.max(94, Math.floor(usableW * 0.10));
+    const plateW = Math.min(600, Math.max(260, Math.floor(usableW * 0.50)));
+    const monoRGB = Physics.wavelengthToRGB(state.wavelength);
+
+    // ==================== 1. 上半区：俯视干涉条纹 ====================
+    const viewY = topBox.y + 40;
+    const viewH = Math.max(60, topBox.h - 54);
+    const viewCy = viewY + viewH * 0.5;
+
+    ctx.save();
+    ctx.beginPath();
+    Render.roundRect(ctx, plateX, viewY, plateW, viewH, 14);
+    ctx.save();
+    ctx.clip();
+
+    const fringeCanvas = getCachedTopFringeCanvas(plateW, viewH, monoRGB);
+    ctx.drawImage(fringeCanvas, plateX, viewY, plateW, viewH);
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = 2;
+    Render.roundRect(ctx, plateX, viewY, plateW, viewH, 14);
+    ctx.stroke();
+
+    ctx.font = '800 17px "PingFang SC", sans-serif';
+    ctx.fillStyle = '#38bdf8';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('头 (薄)', plateX - 14, viewCy);
+
+    ctx.fillStyle = '#f59e0b';
+    ctx.textAlign = 'left';
+    ctx.fillText('屁股 (厚)', plateX + plateW + 14, viewCy);
+
+    const probeX = plateX + state.probeU * plateW;
+
+    if (state.challengeMode) {
+      const targetPx = plateX + state.challengeSpotX * plateW;
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc(targetPx, viewCy, 25, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#facc15';
+      ctx.font = '800 16px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('P', targetPx, viewCy - 34);
+    } else {
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.9)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(probeX, viewY - 4);
+      ctx.lineTo(probeX, viewY + viewH + 14);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(probeX, viewY - 4, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // ==================== 2. 下半区：侧视剖面 + 防穿模空气隙 + 波前逐段推进 ====================
+    const plateBY = botBox.y + botBox.h * 0.74;
+    const plateThick = 24;
+    const shimVisualH = 20 + ((state.shimUm - 0.9) / (4.2 - 0.9)) * 42;
+    const nmToPx = shimVisualH / (state.shimUm * 1000);
+    state.layout = { topBox, plateX, plateW, plateBY };
+
+    const getPlateBY = (u, rawNm) => {
+      const effNm = Physics.clampFlatnessDefectNm(u, state.shimUm, rawNm);
+      const yA = plateBY - shimVisualH * u;
+      const rawY = plateBY - effNm * nmToPx;
+      // 严禁板 B 视觉穿透标准板 A
+      return Math.max(yA + 2, rawY);
+    };
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(plateX, plateBY);
+    ctx.lineTo(plateX + plateW, plateBY - shimVisualH);
+    for (let i = GRID_N - 1; i >= 0; i--) {
+      const u = i / (GRID_N - 1);
+      ctx.lineTo(plateX + u * plateW, getPlateBY(u, state.profileNm[i]));
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(plateX, plateBY + plateThick);
+    for (let i = 0; i < GRID_N; i++) {
+      const u = i / (GRID_N - 1);
+      ctx.lineTo(plateX + u * plateW, getPlateBY(u, state.profileNm[i]));
+    }
+    ctx.lineTo(plateX + plateW, plateBY + plateThick);
+    ctx.closePath();
+    ctx.fillStyle = '#1e293b';
+    ctx.fill();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    const angle = Math.atan2(-shimVisualH, plateW);
+    ctx.save();
+    ctx.translate(plateX, plateBY);
+    ctx.rotate(angle);
+    const lenA = Math.hypot(plateW, shimVisualH);
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.fillRect(0, -16, lenA, 16);
+    ctx.strokeRect(0, -16, lenA, 16);
+    ctx.restore();
+
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(plateX + plateW - 12, plateBY - shimVisualH, 12, shimVisualH);
+
+    // 淡色背景入射波纹
+    const omegaT = state.time * 4.4;
+    const incDur = 1.0;
+    const pBgInc = Render.segProgress(state.frontTime, 0, incDur);
+    [0.16, 0.50, 0.82].forEach((ru) => {
+      if (Math.abs(ru - state.probeU) < 0.08) return;
+      const rx = plateX + ru * plateW;
+      const topY = botBox.y + 42;
+      const yA = plateBY - shimVisualH * ru - 16;
+      Render.drawRayWaveByPhase(ctx, rx, topY, rx, yA, 3.0, -omegaT, Math.PI * 4, Render.rgbStr(monoRGB, 0.28), 1.4, false, false, pBgInc, 1);
+    });
+
+    const showWave = !state.challengeMode || state.challengeRevealed;
+    if (showWave) {
+      const rawDefectAtProbe = sampleProfileNm(state.probeU);
+      const ev = Physics.evaluateFlatnessAt(state.probeU, state.shimUm, rawDefectAtProbe, state.wavelength);
+
+      const yTop = botBox.y + 42;
+      const yA = plateBY - shimVisualH * state.probeU;
+      const yB = getPlateBY(state.probeU, rawDefectAtProbe);
+
+      const gapPx = yB - yA;
+      const spreadX = Math.min(12, Math.max(3, gapPx * 0.45));
+      const xInc = probeX - spreadX;
+      const xRef1 = probeX + Math.max(3, spreadX * 0.35);
+      const xRef2 = probeX + spreadX;
+
+      const halfGapDur = 0.22 + Math.min(0.65, ev.ratio2d * 0.08);
+      const refDur = 1.0;
+      const pInc = Render.segProgress(state.frontTime, 0, incDur);
+      const pRef1 = Render.segProgress(state.frontTime, incDur, refDur);
+      const pGapDown = Render.segProgress(state.frontTime, incDur, halfGapDur);
+      const pGapUp = Render.segProgress(state.frontTime, incDur + halfGapDur, halfGapDur);
+      const pRef2 = Render.segProgress(state.frontTime, incDur + 2 * halfGapDur, refDur);
+
+      Render.drawLightSource(ctx, xInc, yTop, Render.rgbStr(monoRGB, 0.95));
+
+      const incPhaseLen = Math.PI * 5.0;
+      const phiAtA = Render.drawRayWaveByPhase(
+        ctx, xInc, yTop, xInc, yA,
+        5.2, -omegaT, incPhaseLen, Render.rgbStr(monoRGB, 0.92), 2.2, false, false, pInc, 1
+      );
+      if (pInc > 0.38) Render.drawDirectionArrow(ctx, xInc, yTop, xInc, yA, 0.38, Render.rgbStr(monoRGB, 0.95), 5);
+
+      // A 下表面反射波 1（无半波损失）
+      Render.drawRayWaveByPhase(
+        ctx, xRef1, yA, xRef1, yTop,
+        5.2, phiAtA + ev.phi1, incPhaseLen, '#38bdf8', 2.2, false, false, pRef1, -1
+      );
+
+      // 空气膜内 2d 往返行波
+      const phiAtB = Render.drawRayWaveByPhase(
+        ctx, xInc, yA, probeX, yB,
+        4.2, phiAtA, ev.opdPhase * 0.5, '#fbbf24', 2.2, false, true, pGapDown, 1
+      );
+      const phiBackA = Render.drawRayWaveByPhase(
+        ctx, probeX, yB, xRef2, yA,
+        4.2, phiAtB + Math.PI, ev.opdPhase * 0.5, '#f59e0b', 2.2, false, true, pGapUp, -1
+      );
+
+      // B 上表面反射波 2（含半波损失 +π 与 2d）
+      Render.drawRayWaveByPhase(
+        ctx, xRef2, yA, xRef2, yTop,
+        5.2, phiBackA, incPhaseLen, '#f59e0b', 2.2, true, false, pRef2, -1
+      );
+      if (pRef1 > 0.45) Render.drawDirectionArrow(ctx, xRef1, yA, xRef1, yTop, 0.45, '#38bdf8', 5);
+
+      if (pInc >= 1) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(xInc, yA, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (pGapDown >= 1) {
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(probeX, yB, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 右侧紧凑迷你示波器（严格防溢出截断）
+      const scopeX = plateX + plateW + 64;
+      const availScopeW = botBox.x + botBox.w - scopeX - 18;
+      if (availScopeW >= 150) {
+        const pOverlap = Math.min(pRef1, pRef2);
+        const resColor = ev.intensity > 0.65 ? '#10b981' : ev.intensity < 0.25 ? '#f43f5e' : '#e2e8f0';
+        const stateTxt = pOverlap < 0.1 ? '传播中…' : (ev.intensity > 0.7 ? '亮纹' : ev.intensity < 0.28 ? '暗纹' : '过渡');
+
+        Render.drawInterferenceScope(ctx, {
+          x: scopeX,
+          y: botBox.y + 32,
+          w: availScopeW,
+          h: botBox.h - 38,
+          mode: 'compact-two-row',
+          omegaT,
+          phi1: ev.phi1,
+          phi2: ev.phi2,
+          p1: pRef1,
+          p2: pRef2,
+          sumLabel: '探针双波叠加',
+          sumColor: resColor,
+          cycles: 2.2,
+          footerLeft: `2d=${ev.ratio2d.toFixed(2)}λ · ${stateTxt}`,
+          footerRightColor: pOverlap < 0.1 ? '#94a3b8' : resColor,
+        });
+      }
+    }
+
+    ctx.font = '700 14px "PingFang SC", sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.textAlign = 'right';
+    ctx.fillText('标准板 A', plateX - 14, plateBY - 12);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText('待测板 B', plateX - 14, plateBY + 14);
+    ctx.fillStyle = '#f59e0b';
+    ctx.textAlign = 'left';
+    ctx.fillText('薄片', plateX + plateW + 10, plateBY - shimVisualH * 0.5);
+
+    if (state.challengeMode && !state.challengeRevealed) {
+      ctx.fillStyle = 'rgba(10, 15, 30, 0.95)';
+      Render.roundRect(ctx, plateX - 4, botBox.y + 38, plateW + 8, botBox.h - 48, 12);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([8, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = '700 18px "PingFang SC", sans-serif';
+      ctx.fillStyle = '#fde68a';
+      ctx.textAlign = 'center';
+      ctx.fillText('🔒 剖面已隐藏 · 做出选择后自动揭晓', plateX + plateW * 0.5, botBox.y + botBox.h * 0.55);
+    }
+    ctx.restore();
+  }
+
+  function getFormulaHtml() {
+    return {
+      title: '光学验平 · 核心口诀',
+      html: `
+        <div class="formula-card">
+          <h4>干涉来源</h4>
+          <div>薄膜为<strong>空气膜</strong>，由标准板 A 下表面与待测板 B 上表面的反射光叠加而成（下表面反射含半波损失）。</div>
+        </div>
+        <div class="formula-card">
+          <h4>凹凸秒判口诀</h4>
+          <div style="margin-top:6px;"><span class="mnemonic-pill">头凹 · 屁股凸</span></div>
+          <div style="margin-top:6px; color:#94a3b8; font-size:14px;">条纹向薄端（头）弯曲 → 凹陷；向厚端（屁股）弯曲 → 凸起。</div>
+        </div>
+        <div class="formula-card">
+          <h4>条纹间距规律</h4>
+          <div class="formula-math">Δx = λ / (2θ)</div>
+          <div style="margin-top:4px; color:#94a3b8; font-size:13.5px;">薄片越厚（倾角 θ 越大）或波长 λ 越短（红→紫），等厚条纹<strong>越密</strong>。</div>
+        </div>
+      `,
+    };
+  }
+
+  App.register({
+    id: 'flatness',
+    order: 2,
+    num: '02',
+    category: '光的干涉',
+    title: '光学验平',
+    panelId: 'panel-flatness',
+    init,
+    onLeave,
+    step,
+    render,
+    replay,
+    getFormulaHtml,
+  });
+})();
+
+
+// ===== src/exp-soap.js =====
+/**
+ * 模块 01：竖直肥皂薄膜干涉
+ * 单色光为主干展示（含半波损失切换）；白光模式下右侧支持「光谱分布」与「三色波形」双视图拓展。
+ */
+(function () {
+  'use strict';
+
+  const Physics = window.OpticsPhysics;
+  const Render = window.OpticsRender;
+  const App = window.OpticsApp;
+
+  const state = {
+    lightMode: 'mono',
+    whiteView: 'spectrum', // 'spectrum' | 'rgb'
+    wavelength: 589,
+    halfWaveLoss: false,
+    draining: false,
+    drainFactor: 1.0,
+    probeY: 0.42,
+    draggingProbe: false,
+    time: 0,
+    frontTime: 0,
+    layout: null,
+    stripCache: null,
+  };
+
+  let canvas;
+  let badgeEl;
+  let wlInput;
+  let wlVal;
+  let wlGroup;
+  let drainBtn;
+  let resetBtn;
+  let hwCheckbox;
+  let whiteSwitchWrap;
+
+  function init() {
+    canvas = document.getElementById('canvas-soap');
+    badgeEl = document.getElementById('soap-status-badge');
+    wlInput = document.getElementById('soap-wl');
+    wlVal = document.getElementById('soap-wl-val');
+    wlGroup = document.getElementById('soap-wl-group');
+    drainBtn = document.getElementById('soap-drain-btn');
+    resetBtn = document.getElementById('soap-reset-btn');
+    hwCheckbox = document.getElementById('soap-halfwave');
+    whiteSwitchWrap = document.getElementById('soap-white-view-switch');
+
+    document.querySelectorAll('#soap-light-mode .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#soap-light-mode .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.lightMode = btn.dataset.mode;
+        wlGroup.classList.toggle('disabled', state.lightMode === 'white');
+        whiteSwitchWrap.classList.toggle('hidden', state.lightMode !== 'white');
+        updateBadge();
+      });
+    });
+
+    document.querySelectorAll('#soap-white-view-switch .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#soap-white-view-switch .seg-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.whiteView = btn.dataset.view;
+      });
+    });
+
+    wlInput.addEventListener('input', () => {
+      state.wavelength = Number(wlInput.value);
+      wlVal.textContent = `${state.wavelength} nm`;
+      updateBadge();
+    });
+
+    drainBtn.addEventListener('click', () => {
+      if (state.drainFactor <= 0.15) {
+        state.drainFactor = 1.0;
+      }
+      state.draining = !state.draining;
+      if (state.draining) {
+        App.requestPlay();
+      }
+      drainBtn.textContent = state.draining ? '⏸ 暂停流淌' : '▶ 重力流淌';
+      updateBadge();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      state.draining = false;
+      state.drainFactor = 1.0;
+      state.probeY = 0.42;
+      state.frontTime = 0;
+      drainBtn.textContent = '▶ 重力流淌';
+      App.requestPlay();
+      updateBadge();
+    });
+
+    hwCheckbox.addEventListener('change', () => {
+      state.halfWaveLoss = hwCheckbox.checked;
+      updateBadge();
+    });
+
+    const handlePointer = (clientX, clientY) => {
+      if (!state.layout) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const { filmTop, filmH, leftPanel, midPanel } = state.layout;
+      if (x >= leftPanel.x && x <= midPanel.x + midPanel.w) {
+        state.probeY = Math.max(0.05, Math.min(0.94, (y - filmTop) / filmH));
+      }
+    };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      state.draggingProbe = true;
+      canvas.setPointerCapture(e.pointerId);
+      handlePointer(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (state.draggingProbe) {
+        handlePointer(e.clientX, e.clientY);
+        return;
+      }
+      if (!state.layout) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const { leftPanel, midPanel } = state.layout;
+      canvas.style.cursor = x >= leftPanel.x && x <= midPanel.x + midPanel.w ? 'ns-resize' : 'default';
+    });
+
+    const stopDrag = () => {
+      state.draggingProbe = false;
+    };
+    canvas.addEventListener('pointerup', stopDrag);
+    canvas.addEventListener('pointercancel', stopDrag);
+
+    updateBadge();
+  }
+
+  function onLeave() {
+    state.draining = false;
+    state.draggingProbe = false;
+    if (drainBtn) drainBtn.textContent = '▶ 重力流淌';
+    updateBadge();
+  }
+
+  function replay() {
+    state.frontTime = 0;
+  }
+
+  function updateBadge() {
+    if (state.draining) {
+      badgeEl.textContent = '重力流淌中 · 薄膜变薄，条纹持续下移';
+    } else if (state.drainFactor <= 0.16 && state.halfWaveLoss) {
+      badgeEl.textContent = '顶部极薄呈暗纹 · 即将破裂（点击重置复原）';
+    } else if (state.lightMode === 'white') {
+      badgeEl.textContent = '白光照射 · 各色光条纹错开形成彩色干涉（右侧可切光谱/三色波）';
+    } else {
+      badgeEl.textContent = state.halfWaveLoss
+        ? '真实物理（前表面半波损失）· 上下拖动红线，空格可暂停观察波前'
+        : '高中简化模型 · 上下拖动红线，空格可随时暂停观察波前';
+    }
+  }
+
+  function step(dt) {
+    state.time += dt;
+    state.frontTime += dt;
+    if (state.draining) {
+      state.drainFactor -= dt * 0.085;
+      if (state.drainFactor <= 0.14) {
+        state.drainFactor = 0.14;
+        state.draining = false;
+        drainBtn.textContent = '▶ 重力流淌';
+        updateBadge();
+      }
+    }
+  }
+
+  function getCachedStripCanvas(filmH, monoRGB) {
+    const hInt = Math.max(20, Math.floor(filmH));
+    const key = `${state.lightMode}|${state.wavelength}|${state.drainFactor.toFixed(4)}|${state.halfWaveLoss}|${hInt}`;
+    if (state.stripCache && state.stripCache.key === key) {
+      return state.stripCache.canvas;
+    }
+
+    const off = (state.stripCache && state.stripCache.canvas) || document.createElement('canvas');
+    off.width = 1;
+    off.height = hInt;
+    const octx = off.getContext('2d');
+    const img = octx.createImageData(1, hInt);
+    const data = img.data;
+
+    for (let dy = 0; dy < hInt; dy++) {
+      const yn = dy / Math.max(1, hInt - 1);
+      const dNm = Physics.soapThicknessNm(yn, state.drainFactor);
+      const opdNm = 2 * Physics.N_SOAP * dNm;
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      if (state.lightMode === 'white') {
+        const rgb = Physics.whiteThinFilmRGB(opdNm, state.halfWaveLoss);
+        r = rgb[0];
+        g = rgb[1];
+        b = rgb[2];
+      } else {
+        const inten = Physics.monoIntensity(opdNm, state.wavelength, state.halfWaveLoss);
+        r = Math.round(monoRGB[0] * inten);
+        g = Math.round(monoRGB[1] * inten);
+        b = Math.round(monoRGB[2] * inten);
+      }
+      const idx = dy * 4;
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+    state.stripCache = { key, canvas: off };
+    return off;
+  }
+
+  function render() {
+    const { ctx, w, h } = Render.syncCanvasSize(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const pad = 20;
+    const topOffset = 54;
+    const usableH = Math.max(240, h - topOffset - pad);
+    const usableW = Math.max(480, w - pad * 2);
+    const gap = 16;
+
+    const leftW = Math.floor(usableW * 0.36);
+    const midW = Math.floor(usableW * 0.26);
+    const rightW = usableW - leftW - midW - gap * 2;
+
+    const leftPanel = { x: pad, y: topOffset, w: leftW, h: usableH };
+    const midPanel = { x: pad + leftW + gap, y: topOffset, w: midW, h: usableH };
+    const rightPanel = { x: midPanel.x + midW + gap, y: topOffset, w: rightW, h: usableH };
+
+    const filmTop = topOffset + 64;
+    const filmH = Math.max(120, usableH - 112);
+    state.layout = { filmTop, filmH, leftPanel, midPanel, rightPanel };
+
+    Render.drawPanelBox(ctx, leftPanel.x, leftPanel.y, leftPanel.w, leftPanel.h, '纵剖面 · 光程差 2d 与行波演示');
+    Render.drawPanelBox(ctx, midPanel.x, midPanel.y, midPanel.w, midPanel.h, '正面观测 · 水平干涉条纹');
+
+    const rightTitle = state.lightMode === 'white'
+      ? (state.whiteView === 'spectrum' ? '探针处 · 可见光反射光谱' : '探针处 · 红绿蓝三色波对比')
+      : '探针处 · 双反射波叠加';
+    Render.drawPanelBox(ctx, rightPanel.x, rightPanel.y, rightPanel.w, rightPanel.h, rightTitle);
+
+    const monoRGB = Physics.wavelengthToRGB(state.wavelength);
+    const incColor = state.lightMode === 'white' ? 'rgba(241, 245, 249, 0.94)' : Render.rgbStr(monoRGB, 0.95);
+    const ref1Color = state.lightMode === 'white' ? '#bae6fd' : '#38bdf8';
+    const ref2Color = state.lightMode === 'white' ? '#fde68a' : '#f59e0b';
+
+    // ==================== 1. 左侧：竖直楔形肥皂膜 + 波前逐段推进 ====================
+    const cx = leftPanel.x + leftPanel.w * 0.70;
+    const topHalfW = 7 + 7 * state.drainFactor;
+    const botHalfW = 22 + 44 * state.drainFactor;
+
+    ctx.save();
+    ctx.fillStyle = '#64748b';
+    ctx.beginPath();
+    ctx.arc(cx, filmTop - 7, 5.5, 0, Math.PI * 2);
+    ctx.arc(cx, filmTop + filmH + 7, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    const filmGrad = ctx.createLinearGradient(cx - botHalfW, filmTop, cx + botHalfW, filmTop + filmH);
+    filmGrad.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
+    filmGrad.addColorStop(0.5, 'rgba(125, 211, 252, 0.28)');
+    filmGrad.addColorStop(1, 'rgba(56, 189, 248, 0.38)');
+
+    ctx.beginPath();
+    ctx.moveTo(cx - topHalfW, filmTop);
+    ctx.lineTo(cx + topHalfW, filmTop);
+    ctx.lineTo(cx + botHalfW, filmTop + filmH);
+    ctx.lineTo(cx - botHalfW, filmTop + filmH);
+    ctx.closePath();
+    ctx.fillStyle = filmGrad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.font = '700 15px Georgia, serif';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('A', cx - topHalfW - 13, filmTop + 6);
+    ctx.fillText('B', cx + topHalfW + 13, filmTop + 6);
+    ctx.fillText("A'", cx - botHalfW - 15, filmTop + filmH - 2);
+    ctx.fillText("B'", cx + botHalfW + 15, filmTop + filmH - 2);
+
+    const py = filmTop + state.probeY * filmH;
+    const localHalfW = topHalfW + (botHalfW - topHalfW) * state.probeY;
+    const xFront = cx - localHalfW;
+    const xBack = cx + localHalfW;
+    const rayStartX = leftPanel.x + 22;
+
+    const soapEval = Physics.evaluateSoapAt(state.probeY, state.drainFactor, state.wavelength, state.halfWaveLoss);
+    const omegaT = state.time * 4.2;
+    const airLen = Math.max(60, xFront - rayStartX);
+    const airCycles = Math.max(2.0, airLen / 42);
+    const airDeltaPhase = airCycles * Math.PI * 2;
+    const waveAmp = 7.2;
+
+    const yInc = py - 24;
+    const yHit = py - 8;
+    const yBack = py + 1;
+    const yExit = py + 10;
+    const yRef1End = yHit + 8;
+    const yRef2End = yExit + 8;
+
+    const incDur = 1.1;
+    const halfFilmDur = 0.25 + Math.min(0.65, soapEval.ratio2d * 0.10);
+    const refDur = 1.1;
+
+    const pInc = Render.segProgress(state.frontTime, 0, incDur);
+    const pRef1 = Render.segProgress(state.frontTime, incDur, refDur);
+    const pFilmGo = Render.segProgress(state.frontTime, incDur, halfFilmDur);
+    const pFilmBack = Render.segProgress(state.frontTime, incDur + halfFilmDur, halfFilmDur);
+    const pRef2 = Render.segProgress(state.frontTime, incDur + 2 * halfFilmDur, refDur);
+
+    // 淡色光路骨架参考线（前表面反射波 1 直接从 yHit 发出，与 yHit 反射点零断开）
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(rayStartX, yInc);
+    ctx.lineTo(xFront, yHit);
+    ctx.lineTo(rayStartX, yRef1End);
+    ctx.moveTo(xFront, yHit);
+    ctx.lineTo(xBack, yBack);
+    ctx.lineTo(xFront, yExit);
+    ctx.lineTo(rayStartX, yRef2End);
+    ctx.stroke();
+
+    Render.drawLightSource(ctx, rayStartX, yInc, incColor);
+
+    const phiAtFront = Render.drawRayWaveByPhase(
+      ctx, rayStartX, yInc, xFront, yHit,
+      waveAmp, -omegaT, airDeltaPhase, incColor, 2.3, false, false, pInc, 1
+    );
+    if (pInc > 0.35) Render.drawDirectionArrow(ctx, rayStartX, yInc, xFront, yHit, 0.32, incColor, 5.5);
+
+    const phiAtBack = Render.drawRayWaveByPhase(
+      ctx, xFront, yHit, xBack, yBack,
+      5.2, phiAtFront, soapEval.opdPhase * 0.5, '#fbbf24', 2.2, false, true, pFilmGo, 1
+    );
+    const phiAfterRoundTrip = Render.drawRayWaveByPhase(
+      ctx, xBack, yBack, xFront, yExit,
+      5.2, phiAtBack, soapEval.opdPhase * 0.5, '#f59e0b', 2.2, false, true, pFilmBack, -1
+    );
+
+    if (pInc >= 1) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(xFront, yHit, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (pFilmGo >= 1) {
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(xBack, yBack, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    Render.drawRayWaveByPhase(
+      ctx, xFront, yHit, rayStartX, yRef1End,
+      waveAmp, phiAtFront + soapEval.phi1, airDeltaPhase, ref1Color, 2.3, false, false, pRef1, -1
+    );
+    Render.drawRayWaveByPhase(
+      ctx, xFront, yExit, rayStartX, yRef2End,
+      waveAmp, phiAfterRoundTrip, airDeltaPhase, ref2Color, 2.3, true, false, pRef2, -1
+    );
+    if (pRef1 > 0.55) Render.drawDirectionArrow(ctx, xFront, yHit, rayStartX, yRef1End, 0.55, ref1Color, 5.5);
+
+    // 边界钳位的高对比胶囊标签（拖拽探针至顶端/底端绝不重叠）
+    const minLabelY = leftPanel.y + 46;
+    const maxLabelY = leftPanel.y + leftPanel.h - 20;
+    const srcLabelY = Math.max(minLabelY, yInc - 17);
+    const refLabelY = Math.min(maxLabelY, yRef2End + 21);
+
+    Render.drawPillLabel(ctx, '光源 →', rayStartX + 10, srcLabelY, {
+      align: 'left',
+      color: '#e2e8f0',
+      font: '700 12px "PingFang SC", sans-serif',
+      padX: 6,
+      padY: 3,
+    });
+    Render.drawPillLabel(ctx, '双反射波叠加', rayStartX, refLabelY, {
+      align: 'left',
+      color: '#7dd3fc',
+      font: '700 12px "PingFang SC", sans-serif',
+      padX: 7,
+      padY: 3,
+    });
+
+    const metricText = state.lightMode === 'white'
+      ? `d=${Math.round(soapEval.dNm)}nm`
+      : `2d=${soapEval.ratio2d.toFixed(1)}λ介`;
+    const metricY = state.probeY > 0.82 ? Math.max(minLabelY, yInc - 14) : Math.min(maxLabelY, yExit + 22);
+    Render.drawPillLabel(ctx, metricText, cx, metricY, {
+      align: 'center',
+      color: '#fde68a',
+      font: '700 12px ui-monospace, Menlo, monospace',
+      padX: 7,
+      padY: 3,
+    });
+    ctx.restore();
+
+    // ==================== 2. 中间：正面观察干涉条纹（脏标记缓存） ====================
+    const winW = Math.min(midPanel.w - 52, 220);
+    const winX = midPanel.x + (midPanel.w - winW) * 0.5;
+
+    ctx.save();
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 5;
+    Render.roundRect(ctx, winX - 4, filmTop - 4, winW + 8, filmH + 8, 12);
+    ctx.stroke();
+
+    ctx.beginPath();
+    Render.roundRect(ctx, winX, filmTop, winW, filmH, 8);
+    ctx.clip();
+
+    const stripCanvas = getCachedStripCanvas(filmH, monoRGB);
+    ctx.drawImage(stripCanvas, winX, filmTop, winW, filmH);
+
+    const sheen = ctx.createLinearGradient(winX, filmTop, winX + winW, filmTop);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.12)');
+    sheen.addColorStop(0.18, 'rgba(255,255,255,0.0)');
+    sheen.addColorStop(0.85, 'rgba(255,255,255,0.0)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0.1)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(winX, filmTop, winW, filmH);
+    ctx.restore();
+
+    // 探针连线与拖拽把手
+    ctx.save();
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.88)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(xBack + 10, py);
+    ctx.lineTo(winX + winW + 14, py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath();
+    ctx.arc(winX + winW + 16, py, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    // ==================== 3. 右侧：单色双波示波器 / 白光拓展分析 ====================
+    if (state.lightMode === 'white') {
+      if (state.whiteView === 'spectrum') {
+        Render.drawWhiteSpectrumPanel(ctx, rightPanel, soapEval.dNm, soapEval.opdNm, state.halfWaveLoss);
+      } else {
+        Render.drawRgbComparisonPanel(ctx, rightPanel, soapEval.dNm, soapEval.opdNm, state.halfWaveLoss, omegaT, pRef1, pRef2);
+      }
+      return;
+    }
+
+    const pOverlap = Math.min(pRef1, pRef2);
+    const resColor = soapEval.intensity > 0.6 ? '#10b981' : soapEval.intensity < 0.25 ? '#f43f5e' : '#e2e8f0';
+    const statusText = pOverlap < 0.1
+      ? '波前传播中…'
+      : (soapEval.intensity > 0.72 ? '亮纹 · 加强' : soapEval.intensity < 0.28 ? '暗纹 · 减弱' : '过渡区');
+
+    Render.drawInterferenceScope(ctx, {
+      x: rightPanel.x + 22,
+      y: rightPanel.y,
+      w: rightPanel.w - 44,
+      h: rightPanel.h,
+      mode: 'three-row',
+      omegaT,
+      phi1: soapEval.phi1,
+      phi2: soapEval.phi2,
+      p1: pRef1,
+      p2: pRef2,
+      wave1Label: state.halfWaveLoss ? "前表面 AA' 反射波（含半波损失 +π）" : "前表面 AA' 反射波",
+      wave2Label: "后表面 BB' 反射波（多走 2d）",
+      sumLabel: '叠加合成波',
+      wave1Color: '#38bdf8',
+      wave2Color: '#f59e0b',
+      sumColor: resColor,
+      cycles: 3,
+      footerLeft: `2d = ${soapEval.ratio2d.toFixed(2)} λ介`,
+      footerRight: statusText,
+      footerRightColor: pOverlap < 0.1 ? '#94a3b8' : resColor,
+    });
+  }
+
+  function getFormulaHtml() {
+    return {
+      title: '肥皂薄膜干涉 · 核心要点',
+      html: `
+        <div class="formula-card">
+          <h4>形成原因</h4>
+          <div>竖直肥皂膜受重力呈<strong>上薄下厚楔形</strong>，前表面 AA' 与后表面 BB' 的两列同频反射光叠加干涉。</div>
+        </div>
+        <div class="formula-card">
+          <h4>明暗条件（高中简化模型）</h4>
+          <div class="formula-math">亮纹：2d = kλ介 &nbsp;|&nbsp; 暗纹：2d = (k + ½)λ介</div>
+        </div>
+        <div class="formula-card">
+          <h4>真实物理（开启半波损失）</h4>
+          <div>前表面（空气→肥皂）发生半波损失（+π），极薄顶端 (d→0) 呈<strong>暗纹</strong>，随重力变薄条纹持续下移。</div>
+        </div>
+      `,
+    };
+  }
+
+  App.register({
+    id: 'soap',
+    order: 1,
+    num: '01',
+    category: '光的干涉',
+    title: '肥皂薄膜',
+    panelId: 'panel-soap',
+    init,
+    onLeave,
+    step,
+    render,
+    replay,
+    getFormulaHtml,
+  });
+})();
+
+</script>
+</body>
+</html>
